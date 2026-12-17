@@ -1,0 +1,12 @@
+{{ define "main" }}
+<h1>{{ if .IsHome }}Latest stories{{ else }}{{ .Title }}{{ end }}</h1>
+<div class="posts">
+  {{ range .RegularPagesRecursive.ByDate.Reverse }}
+  <article>
+    {{ with .Params.cover }}<img src="{{ . }}" alt="">{{ end }}
+    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    <p>{{ .Description }}</p>
+  </article>
+  {{ end }}
+</div>
+{{ end }}
