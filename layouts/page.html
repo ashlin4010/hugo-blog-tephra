@@ -2,7 +2,7 @@
 <article>
   <h1>{{ .Title }}</h1>
   <p>{{ .Date.Format "2 January 2006" }} {{ with .Params.author }} · {{ . }}{{ end }}</p>
-  {{ with .Params.cover }}<img src="{{ . }}" alt="">{{ end }}
+  {{ with .Params.cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
   {{ .Content }}
 </article>
 {{ end }}

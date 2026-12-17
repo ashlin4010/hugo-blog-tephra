@@ -3,7 +3,7 @@
 <div class="posts">
   {{ range .RegularPagesRecursive.ByDate.Reverse }}
   <article>
-    {{ with .Params.cover }}<img src="{{ . }}" alt="">{{ end }}
+    {{ with .Params.cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
     <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
     <p>{{ .Description }}</p>
   </article>
