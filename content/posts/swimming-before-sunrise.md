@@ -19,3 +19,19 @@ The walk back takes twenty minutes along the cliff. It is the best part of the m
 
 The first bus leaves at five. If you miss it, the path from the station takes about forty minutes.
 {{< /note >}}
+
+
+## Image test
+
+This image uses the default Pages CMS path.
+
+![Lake test](/uploads/lake.jpg)
+
+This image uses the GitHub Pages project path.
+
+![Lake test](/hugo-blog-tephra/uploads/lake.jpg)
+
+This image uses the full absolute URL.
+
+![Lake test](https://ashlin4010.github.io/hugo-blog-tephra/uploads/lake.jpg)
+
