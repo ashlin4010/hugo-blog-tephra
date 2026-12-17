@@ -1,12 +1,11 @@
 ---
-title: "Swimming before sunrise"
-description: "An early start on the coast, and the walk back along the cliff."
+title: Swimming before sunrise
+description: An early start on the coast, and the walk back along the cliff.
 author: Nadia Park
-cover: /uploads/coast.jpg
+cover: /uploads/forest.jpg
 date: 2026-11-28
 draft: false
 ---
-
 We reached the water just before sunrise. By the time the first boat left the harbour, we were **already swimming**.
 
 - Pack a towel and something warm for the walk back.
