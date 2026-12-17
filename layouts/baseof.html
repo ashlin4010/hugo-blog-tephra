@@ -7,7 +7,7 @@
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="stylesheet" href="{{ "blog.css" | relURL }}">
-</head>
+{{ block "extraHead" . }}{{ end }}</head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">&gt;_</span> Tephra Blog</a>
@@ -16,5 +16,5 @@
 {{ end }}</nav>
 </div></header>
 <main class="wrap">{{ block "main" . }}{{ end }}</main>
-<footer class="wrap bar"><a href="{{ site.Home.RelPermalink }}">Tephra Blog</a><a href="{{ "tag/" | relURL }}">Tags</a><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap bar"><a href="{{ site.Home.RelPermalink }}">Tephra Blog</a><a href="{{ "tag/" | relURL }}">Tags</a><a href="{{ "editor/" | relURL }}">Editor</a><a href="#top">Back to top ↑</a></footer>
 </body></html>

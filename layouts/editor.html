@@ -1,0 +1,102 @@
+{{ define "extraHead" }}
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ "editor/editor.css" | relURL }}">
+{{ range slice "vendor/markdown-it.min.js" "vendor/fflate.js" "editor.js" }}
+<script defer src="{{ printf "editor/%s" . | relURL }}"></script>
+{{ end }}
+{{ end }}
+{{ define "main" }}
+<div id="editor" data-root="{{ site.Home.RelPermalink }}">
+  <div class="heading">
+    <h1>Post editor</h1>
+    <span id="saved" role="status"></span>
+    <button id="reset">New post</button>
+    <button class="primary" id="export">Download ZIP ↓</button>
+  </div>
+  <noscript>Enable JavaScript to use the post editor.</noscript>
+  <div id="notice" role="alert" hidden></div>
+  <div class="workspace">
+    <section class="paper">
+      <div class="tools">
+        <button id="write" aria-pressed="true">Write</button>
+        <button id="preview" aria-pressed="false">Preview</button>
+        <small id="count"></small>
+      </div>
+      <div id="compose">
+        <input id="title" placeholder="Post title" aria-label="Post title" maxlength="180">
+        <div id="format" class="tools" role="group" aria-label="Markdown formatting">
+          <button data-format="paragraph" title="Remove heading or list marker">Paragraph</button>
+          {{ range seq 6 }}
+          <button data-format="h{{ . }}" title="Heading {{ . }}">H{{ . }}</button>
+          {{ end }}
+          <button data-format="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button data-format="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button data-format="strike" title="Strikethrough"><s>S</s></button>
+          <button data-format="inline" title="Inline code">&lt;/&gt;</button>
+          <button data-format="link" title="Link (Ctrl+K)">Link</button>
+          <div class="blocks">
+          <button data-format="list">• Bullets</button>
+          <button data-format="number">1. Numbered</button>
+          <button data-format="quote">❝ Quote</button>
+          <button data-format="code">Code block</button>
+          <button data-format="table">Table</button>
+          <button data-format="rule">Divider</button>
+          <button id="attach">+ Media</button>
+          </div>
+        </div>
+        <textarea id="body" aria-label="Markdown body" placeholder="Write in Markdown, paste an image or drop files here…"></textarea>
+      </div>
+      <div id="rendered" hidden>
+        <div class="meta"></div><h1></h1><img class="cover" alt="" hidden>
+        <div class="body"></div>
+      </div>
+    </section>
+    <aside class="paper">
+      <h2>Post details</h2>
+      <label>Section<select id="section">
+        <option value="posts">Blog post</option>
+        <option value="portfolio">Portfolio</option>
+        <option value="pages">Standalone page</option>
+      </select></label>
+      <label>URL slug<input id="slug" placeholder="Generated from title" maxlength="100"></label>
+      <small id="path"></small>
+      <label>Date<input id="date" type="date"></label>
+      <label for="newTag">Tags</label>
+      <input type="hidden" id="tags">
+      <div id="chosenTags" aria-live="polite"></div>
+      <details id="topics">
+        <summary>Choose tags</summary>
+        <div>{{ range site.Taxonomies.tags.Alphabetical }}
+          <label><input type="checkbox" value="{{ .Page.Title }}"> {{ .Page.Title }}</label>
+        {{ end }}</div>
+      </details>
+      <div class="add-tag">
+        <input id="newTag" placeholder="New tag" autocomplete="off">
+        <button id="addTag">Add</button>
+      </div>
+      <label>Summary<textarea rows="3" id="summary" placeholder="Optional listing description"></textarea></label>
+      <label>Cover image<select id="cover"><option value="">No cover</option></select></label>
+      <button id="choose">+ Add cover image</button>
+      <label class="check"><input id="draft" type="checkbox" checked> Export as draft</label>
+      <small id="visibility"></small>
+    </aside>
+  </div>
+  <section class="paper files">
+    <div class="heading"><h2>Attachments</h2><button id="browse">+ Add files</button></div>
+    <input id="picker" type="file" multiple hidden>
+    <input id="imagePicker" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden>
+    <div id="assets"></div>
+    <small>All attachments are included in the ZIP. Files in Hugo’s static folder are public even for drafts.</small>
+  </section>
+  <details><summary>How to publish a ZIP</summary>
+    <p>Extract the ZIP into the root of your Hugo repository, alongside <code>hugo.toml</code>. Merge folders and check for existing filenames before replacing anything. Review the changes, then commit and push.</p>
+    <p>Clear “Export as draft” before downloading to publish. A standalone page gets its own URL without a navigation link. Only this browser stores your current work. Keep a ZIP backup before starting another post.</p>
+  </details>
+  <div id="routes" hidden>
+    {{ range site.RegularPages }}
+      <span>{{ .RelPermalink }}</span>
+      {{ range .Aliases }}<span>{{ strings.TrimPrefix "/" . | relURL }}</span>{{ end }}
+    {{ end }}
+  </div>
+</div>
+{{ end }}

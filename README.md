@@ -2,6 +2,14 @@
 
 Use Hugo 0.172.3. Run `hugo server` for a local preview or `hugo server -D` to include drafts. Run `hugo --cleanDestinationDir` to build into `public/`. GitHub Pages supplies its own base URL during deployment.
 
+## Writing with the built-in editor
+
+Follow **Editor** in the footer or visit `/editor/` on the local server. Write a new Markdown post, portfolio entry or standalone page. Drop a picture into the text to insert it, or add files under Attachments and choose where to insert them. Preview approximates Hugo formatting and skips remote images.
+
+The editor keeps one working draft per browser and site address in IndexedDB. It never writes to GitHub. Download a ZIP before clearing the draft or switching devices. Uncheck **Export as draft** to make the page publishable. Extract the ZIP alongside `hugo.toml`, merge the folders, review the files and commit them. All exported attachments are public once deployed, even when a post is a draft.
+
+The editor uses local copies of markdown-it 14.3.4 and fflate 0.8.4 in `static/editor/vendor/`. No Node.js build step is needed.
+
 ## Editing with Pages CMS
 
 Open `ashlin4010/hugo-blog-tephra` on `main` in [Pages CMS](https://app.pagescms.org/). Saving changes commits them to GitHub and starts a site build.
