@@ -1,0 +1,177 @@
+{
+  "slug": "adding-static-files-to-ghost",
+  "title": "Adding Static Files To Ghost",
+  "date": "2022-08-09T09:10:47Z",
+  "draft": false,
+  "tags": [
+    "Blogging",
+    "Docker",
+    "Nginx",
+    "AWS"
+  ],
+  "description": "Adding static files to Ghost with Nginx. To allow clean and simple embedding of scripts and tweaks.",
+  "cover": "https://images.unsplash.com/photo-1621839673705-6617adf9e890?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMTc3M3wwfDF8c2VhcmNofDR8fGh0bWx8ZW58MHx8fHwxNjYwMDMyMTcx&ixlib=rb-1.2.1&q=80&w=2000"
+}
+<p>Recently I found myself wanting to add static files to this blog site so I could embed custom scripts into the site without having to place everything into the code injection settings.</p>
+<h3 id="goal">Goal</h3><p>The goal is to reduce the amount of code that sits in Ghots's code injection settings, making things simpler and cleaner to manage.</p>
+<!--kg-card-begin: markdown--><p>Before</p>
+
+<pre><code class="language-html">&lt;script&gt;
+... (lots of code)
+&lt;/script&gt;
+</code></pre>
+<p>After</p>
+
+<pre><code class="language-html">&lt;script src="/static/custom_script.js"&gt;&lt;/script&gt;
+</code></pre>
+<!--kg-card-end: markdown--><h2 id="implementation">Implementation</h2><p>Unfortunately, as far as I'm aware, Ghost does not provide any way to simply add static files, So we will have to do it ourselves. Because I am running Ghost in a docker container modifying Ghost directly is out of the question, any changes I made would just be overridden when recreating the container.</p>
+<p>So instead what we will do is add an Nginx HTTP server in front of Ghost that will serve static files at the path <em><strong>/static</strong></em> and will pass all other requests back to Ghost. The Nginx configuration that we will use is as </p>
+<!--kg-card-begin: markdown--><h4 style="text-align: center">nginx.conf</h4>
+<pre><code class="language-nginx">user www-data;
+worker_processes 1;
+
+events {
+    worker_connections 1024;
+}
+
+http  {
+
+    default_type  application/octet-stream;
+    include       /etc/nginx/mime.types;
+
+    server {
+        listen 2370 default_server;         # listen on port 2370
+        client_max_body_size 0;             # Allows large file uploads
+
+        location /static {                  # Static file path prefix
+            root /;                         # Path to files
+        }
+
+        location / {
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            #proxy_set_header X-Forwarded-Proto $scheme;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header Host $http_host;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "Upgrade";
+            proxy_set_header Origin http://$host;
+            proxy_pass http://ghost:2368;    # hostname provided by Docker
+        }
+    }
+}
+</code></pre>
+<!--kg-card-end: markdown--><p>Simply add the <em>nginx.conf</em> to the root of you docker-compose directory. Next we need to add the a Nginx service to the docker-compose file. First we need to add the service.</p>
+<!--kg-card-begin: markdown--><pre><code class="language-yml">  nginx:
+    image: nginx:latest
+    restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf # Local nginx.conf file
+      - ./static/:/static                  # Folder with static files
+    ports:
+      - 2370:2370                          # New server port
+    networks:
+      - proxy
+
+networks:
+  proxy:
+</code></pre>
+<!--kg-card-end: markdown--><p>The last thing we need to do is change the ports on the Ghost service. Because Nginx is now acting as the HTTP server we shoud change the Ghost's port to <strong><em>- 2368</em></strong>, from now on our Ghost server will be accessible on <em>127.0.0.1:2370</em>.</p>
+<h2 id="done">Done</h2><p>From now on our Ghost server will be accessible on <em>127.0.0.1:2370</em> and any files keeped in the folder <em>/static</em> within the root of our docker-compose directory will be accessible at the <em>blog.domain.com/static.</em></p>
+<p></p>
+<hr/><h2 id="complete-docker-file">Complete Docker File</h2><!--kg-card-begin: markdown--><h4 style="text-align: center">docker-compose.yml (and commento)</h4>
+<pre><code class="language-yml">version: '3'
+services:
+  ghost:
+    image: ghost:latest
+    restart: always
+    ports:
+      - 2368
+    networks:
+      - proxy
+    volumes:
+      - ./ghost/:/var/lib/ghost/content
+    environment:
+      # see https://ghost.org/docs/config/#configuration-options
+      database__client: sqlite3
+      database__connection__filename: "content/data/ghost.db"
+      database__useNullAsDefault: "true"
+      database__debug: "false"
+      url: "https://blog.&lt;DOMAIN&gt;"
+
+  nginx:
+    image: nginx:latest
+    restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./static/:/static
+    ports:
+      - 2370:2370
+    networks:
+      - proxy
+
+  commento:
+    image: caroga/commentoplusplus:latest
+    restart: always
+    ports:
+      - 8080:8080
+    environment:
+      - COMMENTO_ORIGIN=https://commento.&lt;DOMAIN&gt;
+      - COMMENTO_PORT=8080
+      - COMMENTO_POSTGRES=postgres://postgres:${POSTGRES_PASSWORD}@db:5432/commento?sslmode=disable
+      - COMMENTO_FORBID_NEW_OWNERS=true
+      - COMMENTO_GOOGLE_KEY=${COMMENTO_GOOGLE_KEY}
+      - COMMENTO_GOOGLE_SECRET=${COMMENTO_GOOGLE_SECRET}
+      - COMMENTO_GITHUB_KEY=${COMMENTO_GITHUB_KEY}
+      - COMMENTO_GITHUB_SECRET=${COMMENTO_GITHUB_SECRET}
+    depends_on:
+      - db
+    networks:
+      - db_network
+
+  db:
+    image: postgres:13.4
+    restart: always
+    environment:
+      POSTGRES_DB: commento
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - db_network
+    volumes:
+      - ./commentodb/:/var/lib/postgresql/data
+
+networks:
+  db_network:
+  proxy:
+</code></pre>
+<!--kg-card-end: markdown--><h3 id="download-files">Download Files</h3>
+<div class="kg-card kg-file-card kg-file-card-medium">
+<a class="kg-file-card-container" download="" href="/content/files/2022/08/docker-compose-1.yml" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">Docker compose</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">docker-compose.yml</div>
+<div class="kg-file-card-filesize">1 KB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>
+<div class="kg-card kg-file-card">
+<a class="kg-file-card-container" download="" href="/content/files/2022/08/nginx.conf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">Nginx</div>
+<div class="kg-file-card-caption">Reverse proxy and static files</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">nginx.conf</div>
+<div class="kg-file-card-filesize">874 Bytes</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>

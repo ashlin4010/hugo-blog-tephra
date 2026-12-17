@@ -1,0 +1,64 @@
+version: '3'
+services:
+  ghost:
+    image: ghost:latest
+    restart: always
+    ports:
+      - 2368
+    networks:
+      - proxy
+    volumes:
+      - ./ghost/:/var/lib/ghost/content
+    environment:
+      # see https://ghost.org/docs/config/#configuration-options
+      database__client: sqlite3
+      database__connection__filename: "content/data/ghost.db"
+      database__useNullAsDefault: "true"
+      database__debug: "false"
+      url: "https://blog.<DOMAIN>"
+
+  nginx:
+    image: nginx:latest
+    restart: always
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./static/:/static
+    ports:
+      - 2370:2370
+    networks:
+      - proxy
+
+  commento:
+    image: caroga/commentoplusplus:latest
+    restart: always
+    ports:
+      - 8080:8080
+    environment:
+      - COMMENTO_ORIGIN=https://commento.<DOMAIN>
+      - COMMENTO_PORT=8080
+      - COMMENTO_POSTGRES=postgres://postgres:${POSTGRES_PASSWORD}@db:5432/commento?sslmode=disable
+      - COMMENTO_FORBID_NEW_OWNERS=true
+      - COMMENTO_GOOGLE_KEY=${COMMENTO_GOOGLE_KEY}
+      - COMMENTO_GOOGLE_SECRET=${COMMENTO_GOOGLE_SECRET}
+      - COMMENTO_GITHUB_KEY=${COMMENTO_GITHUB_KEY}
+      - COMMENTO_GITHUB_SECRET=${COMMENTO_GITHUB_SECRET}
+    depends_on:
+      - db
+    networks:
+      - db_network
+
+  db:
+    image: postgres:13.4
+    restart: always
+    environment:
+      POSTGRES_DB: commento
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    networks:
+      - db_network
+    volumes:
+      - ./commentodb/:/var/lib/postgresql/data
+
+networks:
+  db_network:
+  proxy:

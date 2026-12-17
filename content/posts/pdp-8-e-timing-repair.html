@@ -1,0 +1,21 @@
+{
+  "slug": "pdp-8-e-timing-repair",
+  "title": "PDP-8/e Timing Repair",
+  "date": "2026-08-28T08:16:23Z",
+  "draft": false,
+  "tags": [
+    "PDP-8e",
+    "PDP-8",
+    "DEC"
+  ],
+  "description": "The second timing card presented a basic fault. When trying to start any program, the timing chain never started. Looking at the logic analyser, the fault was particularly obvious. The system timing simply didn't start.",
+  "cover": "/content/images/2026/08/installed-1.jpg",
+  "preview": "/covers/pdp-8-e-timing-repair.webp"
+}
+<p>The second timing card presented a basic fault. When trying to start any program, the timing chain never started. Looking at the logic analyser, the fault was particularly obvious. The system timing simply didn't start.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="627" loading="lazy" src="/content/images/2026/08/Screenshot-2026-08-03-222659-1.jpg" width="2000"/></figure><h2 id="diagnosing-the-fault">Diagnosing The Fault</h2><p>Run flip-flop is latched High by the PRE input (pin 4) when the timing chain is intended to start. CLR is ment to reset the flip-flop to LOW.</p>
+<p>However when looking at the circuit I noticed that CLR (pin 1) was constantly being forced low. Working my way back was through the circuit I found that E27 had failed and was malfunctioning.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="810" loading="lazy" src="/content/images/2026/08/image-7.png" width="1532"/></figure><h2 id="the-repair">The Repair</h2><p>E27 was a DEC384 which is a relabelled Signetics SP384. Now, the SP384 is not the easiest or most affordable chip to obtain. Fortunately people have previously worked out that a 7432 is suitable replacement if you use an adaptor.</p>
+<p>I spent a little bit of time building up a couple pcbs and getting them ordered. You can find them here: <a href="https://github.com/ashlin4010/DEC-Chip-Adaptors">https://github.com/ashlin4010/DEC-Chip-Adaptors</a></p>
+<p>On the arrival of the PCB I put it all together and tested it and the timing card is working once again.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1545" loading="lazy" src="/content/images/2026/08/image-8.png" width="2000"/></figure>

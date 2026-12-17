@@ -1,0 +1,32 @@
+{
+  "slug": "filewire-io",
+  "title": "FIleWire.io",
+  "date": "2022-07-27T22:54:04Z",
+  "draft": false,
+  "tags": [
+    "Portfolio"
+  ],
+  "description": "FileWire.io is a peer-to-peer file-sharing tool I built using WebRTR. FireWire is intended to replace traditional tools used for sharing files like email, dropbox, USB flash drives, Google Drive, and other temporary file-sharing tools.",
+  "aliases": [
+    "/filewire-io/"
+  ],
+  "cover": "/content/images/2022/07/FileWire_logo.png",
+  "preview": "/covers/filewire-io.webp"
+}
+<p>FileWire.io is a peer-to-peer file-sharing tool I built using WebRTR. FireWire is intended to replace traditional tools used for sharing files like email, dropbox, USB flash drives, Google Drive, and other temporary file-sharing tools.</p>
+<h2 id="features">Features</h2><p>FileWire can download and view simple files, it also can stream mp4 files by performing on-the-fly video fragmentation. FileWire can be run as a standalone file node js server or from entirely within the browser. The entire codebase has been specifically written to be isomorphic JavaScript.</p>
+<h3 id="extra-features">Extra Features</h3><ul><li>Share Files of Any Size</li><li>Temporary</li><li>Accessible via the Internet</li><li>No Network Configuration Required</li><li>Simple Web Interface</li><li>Built-in File Viewer</li><li>Shareable Links</li><li>High-throughput (Upto 25.4MB/s in testing)</li></ul><h2 id="filewireio%E2%80%99s-communications-protocols">FileWire.io’s Communications Protocols</h2><p>The three primary technologies underpinning FileWire are HTTP, WebSocket and WebRTC.</p>
+<figure class="kg-card kg-image-card"><img alt="Diagram
+
+Description automatically generated" class="kg-image" loading="lazy" src="/content/images/filewire-io-0.png"/></figure><p><strong>HTTPS - </strong>Used to provide source files when using FileWire in a web browser.</p>
+<p><strong>WebSocket - </strong>Used for WebRTC signaling, allow communication between clients via the Signalling Server.</p>
+<p><strong>WebRTC - </strong>Web-based peer-to-peer communication protocol, responsible for moving data between clients.</p>
+<hr/><h2 id="filewireios-development-environment">FileWire.io's Development Environment</h2><p><strong>Language - </strong>FileWire was written in <strong>TypeScript</strong> and <strong>JavaScript</strong> and supports running both in node and in the browser.</p>
+<p><strong>Project Structure - </strong>The project is structured as a <strong>monorepo</strong> and is managed by <strong>Lerna</strong> using <strong>Git</strong> for version control and uses <strong>npm</strong> for the package manager.</p>
+<p><strong>Web Client - </strong>The FileWire web client was built using <strong>React</strong> and <strong>Material UI</strong> and uses icons from <strong>Font Awesome</strong>.</p>
+<p><strong>Build Tools - </strong>Most of the project building is done by the <strong>TypeScript</strong> compiler and <strong>Webpack</strong> but <strong>Babel</strong> and <strong>Browserify</strong> were used a lot during the development for quickly testing things out.</p>
+<p><strong>Libraries</strong></p>
+<ul><li><strong>Express</strong> – HTTP server</li><li><strong>MP4Box.Js</strong> – MP4 fragmentation library</li><li><strong>ws</strong> – A Node.js WebSocket library</li><li><strong>node-webrtc</strong> – Node.js native WebRTC</li><li><strong>StreamSaver.js</strong> – Stream download/write files</li><li><strong>ts-node-dev</strong> – Automatically rebuild and start on file change</li></ul><hr/><h2 id="limitations-of-filewireio">Limitations of FileWire.io</h2><p><strong>Transfer Speed</strong> – WebRTC, real-time communication, was not designed with transfer speed in mind. It was primarily designed for low-latency applications such as video and audio streaming.</p>
+<p><strong>Performance Overhead - </strong>WebRTC has a much greater performance overhead when compared to traditional HTTP downloads.</p>
+<p><strong>Media Playback</strong> - Playing back some types of media, especially videos require specific formats and codecs, unfortunately in some situations, it’s currently impossible to view some types of media.</p>
+<hr/><h2 id="screenshots">Screenshots</h2><figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/filewire-io-1.png"/><figcaption>Viewing PDFs</figcaption></figure><figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/filewire-io-2.png"/><figcaption>Streaming Video</figcaption></figure><figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/filewire-io-3.png"/><figcaption>File Browsing</figcaption></figure>

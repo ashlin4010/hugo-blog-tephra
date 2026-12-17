@@ -1,0 +1,22 @@
+{
+  "slug": "decwriter-iii-carriage-repair",
+  "title": "DECwriter III Carriage Repair",
+  "date": "2026-04-13T08:29:15Z",
+  "draft": false,
+  "tags": [
+    "DEC"
+  ],
+  "description": "While I left the DECwriter unattended, it broke down and developed a fault. I left the room and came back 10 minutes later, and could smell the motor burning.",
+  "cover": "/content/images/2026/04/20260413_194330.jpg",
+  "preview": "/covers/decwriter-iii-carriage-repair.webp"
+}
+<p>While I left the DECwriter unattended, it broke down and developed a fault. I left the room and came back 10 minutes later, and could smell the motor burning.</p>
+<p>Something had failed, and the carriage would violently accelerate to the left and continuously leave the motor on.</p>
+<figure class="kg-card kg-video-card kg-width-regular" data-kg-custom-thumbnail="" data-kg-thumbnail="https://blog.tephra.me/content/media/2026/04/out_thumb.jpg">
+<video controls="" playsinline="" poster="/content/media/2026/04/out_thumb.jpg" preload="none" src="/content/media/2026/04/out.mp4"></video>
+</figure><h2 id="the-schematic">The Schematic</h2><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="775" loading="lazy" src="/content/images/2026/04/Screenshot-2026-04-13-201024.jpg" width="2000"/></figure><p>As you can see from above, it's a pretty basic, straightforward design. Pulling out and testing Q10 and Q9 I found that Q9 had failed.</p>
+<div class="kg-card kg-file-card"><a class="kg-file-card-container" download="" href="/content/files/2026/04/MP00663_LA120_Oct79.pdf" title="Download"><div class="kg-file-card-contents"><div class="kg-file-card-title">MP00663_LA120_Oct79</div><div class="kg-file-card-caption"></div><div class="kg-file-card-metadata"><div class="kg-file-card-filename">MP00663_LA120_Oct79.pdf</div><div class="kg-file-card-filesize">22 MB</div></div></div><div class="kg-file-card-icon"><svg viewbox="0 0 24 24"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg></div></a></div><h2 id="the-repair">The Repair</h2><p>As Q9 was bad, I decided to replace the Q9 &amp; Q10 pair as well as the Q6 &amp; Q5 pair.<br/>Replacements are as follows:<br/>Q5 = <a href="https://www.digikey.co.nz/en/products/detail/onsemi/KSA1013YTA/1048933" rel="noreferrer">KSA1013YTA</a><br/>Q6= <a href="https://www.digikey.co.nz/en/products/detail/onsemi/KSC2383YTA/1048940" rel="noreferrer">KSC2383YTA</a><br/>Q9 = <a href="https://www.digikey.co.nz/en/products/detail/onsemi/MJ11016G/919445" rel="noreferrer">MJ11016G</a><br/>Q10 = <a href="https://www.digikey.co.nz/en/products/detail/onsemi/MJ11015G/919444" rel="noreferrer">MJ11015G</a></p>
+<p>Having replaced the four transistors, I gave it a try, and it was still broken. Having nothing else to try, I replaced <strong>E11, </strong>its a LM393. That fixed it.</p>
+<p>If you experience a similar problem, do not disconnect the motor. I believe that my situation was responsible for the destruction of the power transistors. Instead, I recommend taking out and testing both op-amps in the circuit.</p>
+<h2 id="ic-tester">IC Tester</h2><p>I tested my op-ap with a tester from AliExpress. I used an "<strong>A04I Integrated Circuit Tester</strong>".</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="960" loading="lazy" src="/content/images/2026/04/image-1.png" width="960"/></figure>

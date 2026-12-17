@@ -1,0 +1,25 @@
+{
+  "slug": "pdp-11-extended-instruction-set-repair-2",
+  "title": "PDP-11 Extended Instruction Set Repair (Done Live)",
+  "date": "2025-12-14T04:06:52Z",
+  "draft": false,
+  "tags": [
+    "PDP-11",
+    "DEC"
+  ],
+  "description": "In this page I have recorded my precess of when I fixed the EIS board in realtime while on Discord. The fix was simple and took approximately 2 1/2 hours.",
+  "cover": "/content/images/2025/12/image-3.png",
+  "preview": "/covers/pdp-11-extended-instruction-set-repair-2.webp"
+}
+<p>In this page I have recorded my precess of when I fixed the EIS board in realtime while on Discord. The fix was simple and took approximately 2 1/2 hours.</p>
+<h2 id="728pmrunning-tests">7:28PM - Running Tests</h2><p>So, for some context, I have just run <em>BQEAC1</em> (Basic PDP 11/40 diagnostic test). Typically, diagnostic tests run forever, or they stop on the first error. In this case, it stopped on <code>012764</code>.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1125" loading="lazy" src="/content/images/2025/12/image-4.png" width="2000"/></figure><h2 id="735pmchecking-test-listing">7:35PM - Checking Test Listing</h2><p>If we compare it to the listing, we find which test failed.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1137" loading="lazy" src="/content/images/2025/12/image-5.png" width="2000"/></figure><p>But what I really wanted to show you is that at the top (in blue and green) are the relevant microcode addresses for this test. The second part in green tells you what sheet it's on. So in this case, Flow Sheet 1, 6 and 10.</p>
+<h2 id="749pmchecking-microcode-flows">7:49PM - Checking Microcode Flows</h2><p>Doing as it says, I have gone to look at Flow Sheet 1, and look what I find.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="899" loading="lazy" src="/content/images/2025/12/image-6.png" width="1160"/></figure><p>The EIS and FIS schematics and flows are in separate documents. <a href="https://gunkies.org/wiki/PDP-11/40" rel="noreferrer noopener">Gunkies</a> has nice links to all the docs you might want to look at. You will also want the <a href="https://www.retrocmp.com/images/stories/joerg/pdp11_diagnostic_database/" rel="noreferrer noopener">PDP11 Diagnostic Database</a>.</p>
+<h2 id="847pmchecking-microcode-flows-con">8:47PM - Checking Microcode Flows Con</h2><p>Did a quick test and it branched to the wrong place. 64<em>2</em> not 64<em>0</em>.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1153" loading="lazy" src="/content/images/2025/12/image-7.png" width="1799"/></figure><p>So the discrepancy is in UPP1. I know the issue is with the EIS board, so EUBC1 (Extended Micro Branch Control) must be the issue.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1137" loading="lazy" src="/content/images/2025/12/image-8.png" width="1094"/></figure><h2 id="940pmpinpointing-the-fault">9:40PM - Pinpointing the Fault</h2><p>So the BUT the checks for RSVD is BUT(EISR I). There is a table for the MUX settings from the uROM. In this case, it's 111.</p>
+<p>Just did a quick check, Surprise surprise, the MUX chip is dead.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="970" loading="lazy" src="/content/images/2025/12/image-9.png" width="1218"/></figure><p></p>
+<h2 id="aftermath">Aftermath</h2><p>The 74151 mux was replaced the EIS was able to pass its tests.</p>

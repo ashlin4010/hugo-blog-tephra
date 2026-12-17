@@ -1,0 +1,105 @@
+{
+  "slug": "ibm-xt-mfm",
+  "title": "IBM XT MFM Emulator",
+  "date": "2023-08-02T08:38:13Z",
+  "draft": false,
+  "tags": [
+    "IBM",
+    "Emulation"
+  ],
+  "description": "Emulating an MFM drive using David Gesswein's MFM Emulator and installing MS-DOS 3.30.",
+  "cover": "https://images.unsplash.com/photo-1600861194861-9b2fe9fe2afc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDJ8fGlibXxlbnwwfHx8fDE2OTA4ODA1ODl8MA&ixlib=rb-4.0.3&q=80&w=2000"
+}
+<p>Emulating an MFM drive using David Gesswein's MFM Emulator and installing MS-DOS 3.30.</p>
+<h2 id="required-equipment">Required Equipment</h2><ul><li>IBM XT</li><li>MFM Controller Card</li><li>MFM Emulator</li><li>GoTek with FlashFloppy</li><li>DOS 3.30 Installation Images (<a href="https://winworldpc.com/product/ms-dos/3x">download link</a>)</li><li>Appropriate MFM and Floppy Ribbon Cables</li></ul><h3 id="mfm-cables">MFM Cables</h3><p>Both cables have identical construction, and both have no twists. Pin 1 of the card edge connector is directly attached to pin 1 of the IDC connector, and so forth.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="2667" loading="lazy" src="/content/images/2023/08/IMG_20230801_204613.jpg" width="2000"/></figure><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="2667" loading="lazy" src="/content/images/2023/08/IMG_20230801_204736.jpg" width="2000"/></figure><h3 id="connecting-the-mfm-emulator-to-the-pc">Connecting the MFM Emulator to the PC</h3><p>Correctly identifying the orientation of the MFM cables can be a little bit daunting. Fortunately, there is a simple trick.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1961" loading="lazy" src="/content/images/2023/08/IMG_20230730_191849-2.jpg" width="2000"/></figure><p>If we examine the MFM Emulator we see that on one side of the J2 edge connector, all the pins are connected to ground, we simply have to match these pins to their counterparts on the MFM controller. </p>
+<p>To identify the correct orientation of the MFM drive cable you can simply check for continuity using a digital multimeter. On the MFM controller check both rows of pins on the connector, one of the rows will have all of the pins connected together.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1021" loading="lazy" src="/content/images/2023/08/IMG_20230730_192440.jpg" width="2000"/></figure><p>Simply connect the MFM Emulator to the MFM controller such that the two rows that have their pin connected in common are linked via the cable.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230801_210126.jpg" width="2000"/></figure><h2 id="emulating-a-blank-mfm-drive">Emulating a Blank MFM Drive</h2><p>I am going to assume that you have GoTek connected and set up with MS-DOS 3.30 install images. With your MFM Emulator connected power on the system and log into the Beaglebone, with the user name "root" with no password.</p>
+<!--kg-card-begin: markdown--><p>Enter these commands:</p>
+
+<pre><code class="language-bash">cd emu
+./setup_emu
+./mfm_emu  --drive 1 --file ../IBM_EMU --initialize --cylinders 306  --heads 4
+</code></pre>
+<p>You should see something like this:</p>
+
+<pre><code>Board revision C detected
+Emulated drive RPM 3600
+Drive 0 num cyl 306 num head 4 track len 20836 begin_time 0
+PRU clock 200000000
+  Waiting, seek time 0.0 ms max 0.0 min free buffers 75
+bad pattern count 0
+Read queue underrun 0
+Write queue overrun 0
+Ecapture overrun 0
+glitch count 0
+glitch value 0
+0:test 0 0
+0:test 1 0
+0:test 2 0
+0:test 3 0
+0:test 4 0
+1:test 0 0
+1:test 1 0
+1:test 2 0
+1:test 3 0
+1:test 4 0
+select 0 head 0
+</code></pre>
+<p>This will create and emulate a new blank MFM drive and save the image to the IBM_EMU file in the home directory (~/ or /root)</p>
+
+<!--kg-card-end: markdown--><p>With the MFM emulator running you can now power cycle the IBM so the MFM controller can find and initialize the MFM drive. </p>
+<h2 id="formatting-an-mfm-drive">Formatting an MFM Drive</h2><p>Boot into MS-DOS from the floppy drive installation images. We will be using several utilities to format the MFM drive and later install DOS. For more info on the format used by IBM have a look at <a href="https://retrocmp.de/hardware/kryoflux/track-mfm-format.htm">this</a> page.</p>
+<h3 id="low-level-format">Low-Level Format</h3><p>First, we need to perform a low-level format of the drive, writing the track format used by the IBM XT. This is done by the MFM controller, which contains a small ROM with a utility to format the disk appropriately. To do this we jump to the address of the MFM controller's ROM, this of course is dependent on the controller you are using. <a href="https://retrocmp.de/ctrl/llf/llf.htm">See this page to find your address.</a></p>
+<p>From DOS run the DEBUG utility and enter in the appropriate command for your controller, In my case "g=C800:5" and press Enter.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230801_212308.jpg" width="2000"/></figure><p>This will bring up the controller's format utility. Following the instructions on the screen, format the MFM drive. You should see activity in the console of the Beaglebone something like this:</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="322" loading="lazy" src="/content/images/2023/08/image.png" width="467"/></figure><p>It may take a minute or two for this process to complete, once done the system should return back to DOS.</p>
+<h3 id="create-an-ms-dos-partition">Create an MS-DOS Partition</h3><p>Next, we need to create a DOS Partition. To do so we are going to use the FDISK utility. From the prompt start run FDISK.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230801_212720.jpg" width="2000"/></figure><p>Select 1 to "Create DOS Partition" and 1 once more to create a primary partition. Once the partition is written reboot the IBM XT.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230801_222825.jpg" width="2000"/></figure><h3 id="forming-the-dos-partition">Forming the DOS Partition</h3><p>Finally, we need to format the newly created DOS partition so we can install and boot DOS from it. To do this we use the FORMAT utility with the /S flag to denote the partition is bootable. From the DOS prompt enter the following command: "FORMAT  C: /S"</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230802_183628.jpg" width="2000"/></figure><p>This can take a couple of minutes but once done we are ready to install and set up MS-DOS 3.30.</p>
+<h2 id="installing-ms-dos">Installing MS-DOS</h2><p>These instructions assume you're installing MS-DOS 3.30 from two installation discs.</p>
+<h3 id="copying-dos-files">Copying DOS files</h3><!--kg-card-begin: markdown--><p>Boot DOS from <strong>floppy image one</strong> and run the following commands:</p>
+
+<pre><code>sys c:
+md c:\dos
+copy a:\ c:\dos
+copy a:\command.com c:\
+</code></pre>
+<p>Switch to <strong>floppy image two</strong> and run the following commands:</p>
+
+<pre><code>copy a:\ c:\dos
+</code></pre>
+<!--kg-card-end: markdown--><h3 id="creating-autoexecbat">Creating AUTOEXEC.BAT</h3><p>The final step is to create the AUTOEXEC.BAT file on the C: drive, you can read about the AUTOEXEC.BAT file <a href="https://en.wikipedia.org/wiki/AUTOEXEC.BAT">here</a>.</p>
+<p>To create and write to the AUTOEXEC.BAT we can use the EDLIN line editor. Switch to the first floppy image and run "EDLIN C:\AUTOEXEC.BAT". This will bring you to a command prompt. To enter insert mode enter "i". Type in the following</p>
+<!--kg-card-begin: markdown--><pre><code class="language-BASH">@ECHO OFF
+CLS
+DATE
+TIME
+VER
+PROMPT $P$G
+PATH=C:\DOS
+</code></pre>
+<!--kg-card-end: markdown--><p>To save the file press Ctrl+c to exit insert mode and bring up the prompt. Enter "w" then "e" to write and exit. You can verify the file by opening it again with EDLIN and using the "l" command to list the file.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230802_190953.jpg" width="2000"/></figure><p>With that MS-DOS 3.30 has been installed and you can remove the install floppy image and reboot the system. When you want to boot this MFM image again use the following command "<strong>./mfm_emu  --drive 1 --file ../IBM_EMU</strong>"</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2023/08/IMG_20230802_192312.jpg" width="2000"/></figure><h2 id="conclusion">Conclusion</h2><p>If all has gone well you should now have a clean install of MS-DOS 3.30! I recommend that you backup this image so you don't have to go through all the trouble again.</p>
+<p>Also, don't forget to run the image with "<strong>./mfm_emu  --drive 1 --file ../IBM_EMU</strong>". If you wish to have the image autostart check out David Gesswein's site, and the section "<a href="https://www.pdp8online.com/mfm/revb/revb_board_build.shtml#autostart">Starting Emulation on Power On</a>".</p>
+
+<div class="kg-card kg-file-card">
+<a class="kg-file-card-container" download="" href="/content/files/2023/08/IBM_EMU" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">IBM_EMU</div>
+<div class="kg-file-card-caption">Clean MS-DOS 3.30 MFM Image</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">IBM_EMU</div>
+<div class="kg-file-card-filesize">24 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>
+<h2 id="references"><em>References</em></h2><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://www.pdp8online.com/mfm/revb/revb_board_build.shtml#autostart"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Rev B &amp; C Board Assembly, testing, and usage</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://www.pdp8online.com/mfm/revb/mounting_top_small.jpg"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://winworldpc.com/product/ms-dos/3x"><div class="kg-bookmark-content"><div class="kg-bookmark-title">MS-DOS 3.30</div><div class="kg-bookmark-description">Originally 86-DOS, written by Tim Paterson of Seattle Computer Products, DOS was a rough clone of CP/M for 8086 based hardware. Microsoft purchased it and licensed it to IBM for use with Microsoft’s IBM PC language products. In 1982, Microsoft began licensing DOS to other OEMs that ported it to the…</div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://winworldpc.com/favicon.ico"/><span class="kg-bookmark-author">WinWorld</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://winworldpc.com/res/img/favicon.ico"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://retrocmp.de/ctrl/llf/llf.htm"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Hard Disk Controller / DEBUG / Low Level Format // retrocmp / retro computing</div><div class="kg-bookmark-description">Hard Disk Controller, DEBUG, HDC, LLF, low level format, MFM, SCSI</div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://retrocmp.de/favicon.ico"/><span class="kg-bookmark-publisher">Thomas Brase, www.retrocmp.de</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://retrocmp.de/retrocmp-logo-350x350.png"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://retrocmp.de/ctrl/llf/llf.htm"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Hard Disk Controller / DEBUG / Low Level Format // retrocmp / retro computing</div><div class="kg-bookmark-description">Hard Disk Controller, DEBUG, HDC, LLF, low level format, MFM, SCSI</div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://retrocmp.de/favicon.ico"/><span class="kg-bookmark-publisher">Thomas Brase, www.retrocmp.de</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://retrocmp.de/retrocmp-logo-350x350.png"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://en.wikipedia.org/wiki/AUTOEXEC.BAT"><div class="kg-bookmark-content"><div class="kg-bookmark-title">AUTOEXEC.BAT - Wikipedia</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://en.wikipedia.org/static/apple-touch/wikipedia.png"/><span class="kg-bookmark-author">Wikimedia Foundation, Inc.</span><span class="kg-bookmark-publisher">Contributors to Wikimedia projects</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://en.wikipedia.org/static/images/mobile/copyright/wikipedia-wordmark-en.svg"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://www.betaarchive.com/forum/viewtopic.php?t=35008"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Commands to Install DOS 3.30a? - BetaArchive</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://www.betaarchive.com/favicon.ico"/><span class="kg-bookmark-author">BetaArchive Logo</span><span class="kg-bookmark-publisher">Post</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://www.betaarchive.com/forum/styles/betaarchive/theme/images/logo.gif"/></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="http://www.freedos.org/books/get-started/18-using-edlin/"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Books | The FreeDOS Project</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="http://www.freedos.org/images/favicon.png"/><span class="kg-bookmark-author">The FreeDOS Project</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="http://www.freedos.org/images/logos/freedos-logo4.svg"/></div></a></figure>

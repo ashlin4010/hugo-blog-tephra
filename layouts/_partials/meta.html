@@ -1,0 +1,4 @@
+<div class="meta">
+{{ if .showTags }}{{ range .post.GetTerms "tags" }}<a class="tag" href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}{{ end }}
+{{ with .post }}<span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan 2006" }}</time> · {{ .ReadingTime }} min read</span>{{ end }}
+</div>

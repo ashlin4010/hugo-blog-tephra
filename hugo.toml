@@ -1,2 +1,18 @@
-baseURL = 'https://example.org/'
-title = 'Field notes'
+baseURL = 'https://blog.tephra.me/'
+title = 'Tephra Blog'
+timeZone = 'Pacific/Auckland'
+disableKinds = ["rss"]
+[params]
+description = 'Projects, Ideas and Mistakes.'
+[taxonomies]
+tag = 'tags'
+[permalinks.page]
+posts = '/:slug/'
+[permalinks.taxonomy]
+tags = '/tag/'
+[permalinks.term]
+tags = '/tag/:slug/'
+[pagination]
+pagerSize = 10
+[security]
+allowContent = ['! ^text/org$']

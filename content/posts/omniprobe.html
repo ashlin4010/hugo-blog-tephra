@@ -1,0 +1,23 @@
+{
+  "slug": "omniprobe",
+  "title": "OmniProbe",
+  "date": "2026-08-02T04:00:34Z",
+  "draft": false,
+  "tags": [
+    "PDP-8e",
+    "PDP-8",
+    "DEC"
+  ],
+  "description": "OmniProbe is a basic debugging tool for the PDP-8/e. Its main function is to provide a simple interface to connect up a logic analyser to the PDP-8e's bus. The OmniProbe also provides LEDs for each of the 96 signals that make up the Omnibus, allowing you to see the state of the b",
+  "cover": "/content/images/2026/08/leds.jpg",
+  "preview": "/covers/omniprobe.webp"
+}
+<p>OmniProbe is a basic debugging tool for the PDP-8/e. Its main function is to provide a simple interface to connect up a logic analyser to the PDP-8e's bus. The OmniProbe also provides LEDs for each of the 96 signals that make up the Omnibus, allowing you to see the state of the bus in real time.</p>
+<p>The OmniProbe provides up to 24 signals to the logic analyser, 8 of which have fixed assignments, and 16 of which can be assigned to any of the 96 signals on the Omnibus. Additionally, there is a connector along the top edge of the board that allows you to connect the logic analyser to the top edge of Omnibus cards.</p>
+<h2 id="development">Development</h2><p>Having spent some time reading the PDP-8/e documentation, it became apparent that there really wasn't much built-in debugging capability in the system. As far as I could tell, no one had really spent a lot of time developing any tools either and so I set about making the OmniProbe.</p>
+<p>The OmniProbe is more or less a direct copy of the UniProbe. With a few optimisations made with the PDP-8/e in mind.</p>
+<h3 id="features">Features</h3><p><strong>Bus LEDs</strong> - They provide a lot of basic information about the current status of the machine. They are particularly useful at providing side-by-side comparisons between working and non-working systems. One of the changes I've made compared with the UniBone is the use of reverse-mount LEDs.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1062" loading="lazy" src="/content/images/2026/08/image.png" width="2000"/></figure><p>Reverse-mount LEDs were specifically used to provide an extremely easy way to see all signals and their labels clearly. The downside of this approach is that the card needs to be on a riser or placed towards the back of the system.</p>
+<p><strong>Logic Analyser Interface</strong> - This interface allows up to 24 signals to be routed from the PDP-8/e to a logic analyser. 8 signals are permanently routed to important timing signals while the other 16 can be connected to any OmniBus signal. Additionally, there is a connector provided along the top edge of the board; this allows for "test probes" to also be routed out to the logic analyser. This has proven extraordinarily useful for the connections used between cards in the PDP-8/e.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1125" loading="lazy" src="/content/images/2026/08/image-1.png" width="2000"/></figure><h2 id="usage">Usage</h2><p>One of the best strategies I have found is to use some <a href="https://github.com/Roland-Huisman/Digital_PDP8_debug_tool_for_H851_connections">H851 extension cables</a> and tap the signals off and send them to the OmniProbe. This keeps the cabling clean and essentially allows you to connect to any signal in the system.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1125" loading="lazy" src="/content/images/2026/08/finger_connections.jpg" width="2000"/></figure><h2 id="where-do-i-get-one">Where do I get one?</h2><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://github.com/ashlin4010/OmniProbe"><div class="kg-bookmark-content"><div class="kg-bookmark-title">GitHub - ashlin4010/OmniProbe: PDP-8 Omnibus Logic Probe</div><div class="kg-bookmark-description">PDP-8 Omnibus Logic Probe. Contribute to ashlin4010/OmniProbe development by creating an account on GitHub.</div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://github.githubassets.com/assets/pinned-octocat-093da3e6fa40.svg"/><span class="kg-bookmark-author">GitHub</span><span class="kg-bookmark-publisher">ashlin4010</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" onerror="this.style.display = 'none'" src="https://opengraph.githubassets.com/6899dc8f25f1541267b3d9bcb3849e8dc17620518d41b4c5629f17c86bb20bc1/ashlin4010/OmniProbe"/></div></a></figure>

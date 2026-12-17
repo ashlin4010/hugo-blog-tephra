@@ -1,0 +1,3 @@
+static/content/files/** binary
+static/content/files/**/*.yml !binary text diff merge
+static/content/files/**/*.conf !binary text diff merge

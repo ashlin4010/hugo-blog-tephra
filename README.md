@@ -1,33 +1,27 @@
-# Hugo 0.172.3 blog with Pages CMS
+# Tephra Blog
 
-Four Markdown stories and local cover images, ready to edit in [Pages CMS](https://app.pagescms.org/). The content and configuration live in your GitHub repository.
+Use Hugo 0.172.3. Run `hugo server` for a local preview or `hugo server -D` to include drafts. Run `hugo --cleanDestinationDir` to build into `public/`. GitHub Pages supplies its own base URL during deployment.
 
-## Start a project
+## Writing
 
-1. [Use this template](https://github.com/pagescms/hugo-blog-template/generate) to create a GitHub repository.
-2. Open [Pages CMS](https://app.pagescms.org/), sign in with GitHub and grant the GitHub App access to the new repository.
-3. Choose the repository and open **Posts**. Edit **Swimming before sunrise** and save. Check the commit in `content/posts/`.
+Add Markdown posts to `content/posts/`. For example, create `content/posts/my-repair.md` with the following contents.
 
-## Run locally
+```markdown
+---
+title: My repair
+date: 2026-12-17
+tags: [DEC, PDP-8]
+cover: /uploads/my-repair.jpg
+draft: true
+---
 
-Install [Hugo 0.172.3](https://github.com/gohugoio/hugo/releases/tag/v0.172.3). Clone your repository and run these commands from its root.
-
-```sh
-hugo server -D
+Opening paragraph.
 ```
 
-Open [localhost:1313](http://localhost:1313/). Pull the latest commit after saving in Pages CMS.
+Put the matching image in `static/uploads/`. Set draft to false when ready. Portfolio entries belong in `content/portfolio/`. Standalone pages live directly under `content/`.
 
-## Edit content
+## Migration
 
-- [`.pages.yml`](.pages.yml) defines the editor fields and upload locations.
-- [`content/posts/`](content/posts/) contains the posts and their YAML front matter.
-- [`static/uploads/`](static/uploads/) stores images. Select a cover in the editor.
+The Ghost entries use Hugo HTML content files with JSON front matter to retain figures, tables, code, anchors and embeds. Only publish trusted HTML. Keep the slug stable to preserve incoming links. When replacing a cover, update or remove its optional preview field too.
 
-New posts start as drafts. Check them with `hugo server -D`, then clear **Draft** and check the date before publishing. The **Getting there** note in **Swimming before sunrise** uses the `note` shortcode. Keep its opening and closing tags around the text. Set `baseURL` in `hugo.toml` to your site URL.
-
-## Build and deploy
-
-Run `hugo` and publish the contents of `public/` at your domain root. Configure your host to build from your publishing branch after each push. Pages CMS commits the files to GitHub. Your host runs the build and deploys the result.
-
-[Hugo setup guide](https://pagescms.org/docs/integrations/hugo/) · [Pages CMS configuration](https://pagescms.org/docs/configuration/) · [MIT license](LICENSE)
+Original media paths map to `static/content/`. Two large videos were transcoded for GitHub. The ignored `old_site/` directory contains the private export and original files. Keep a separate backup. Draft files are excluded from production builds but are visible to anyone with repository access.

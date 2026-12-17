@@ -1,0 +1,164 @@
+{
+  "slug": "pdp-8e-initial-testing",
+  "title": "PDP-8e Testing and Initial Checkout",
+  "date": "2026-07-02T07:13:56Z",
+  "draft": false,
+  "tags": [
+    "DEC",
+    "PDP-8e",
+    "PDP-8"
+  ],
+  "description": "I have been graciously given the opportunity to fix a PDP-8e as my next project. This system is currently configured in a minimal configuration, including only the CPU, UART, memory, and Memory Extension. Additionally, the system came with some spare CPU cards.",
+  "cover": "/content/images/2026/06/20260628_153801.jpg",
+  "preview": "/covers/pdp-8e-initial-testing.webp"
+}
+<p>I have been graciously given the opportunity to fix a PDP-8e as my next project. This system is currently configured in a minimal configuration, including only the CPU, UART, memory, and Memory Extension. Additionally, the system came with some spare CPU cards.</p>
+<h2 id="initial-hardware-configuration">Initial Hardware Configuration</h2><table>
+<thead>
+<tr>
+<th style="text-align:right">Slot</th>
+<th>Module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">13</td>
+<td>M837 – Memory Extension</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td>M8655 – UART</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td><em>Empty</em></td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td>M8320 – Bus Load</td>
+</tr>
+<tr>
+<td style="text-align:right">9</td>
+<td><em>Empty</em></td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td>M849 – Shield</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td><em>Empty</em></td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>Memory</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td><em>Empty</em></td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>M8300 – Major Registers</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>M8310 – Major Control</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>M8330 – Timing Generator</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>Front Panel</td>
+</tr>
+</tbody>
+</table>
+<h2 id="initial-testing">Initial Testing</h2><p>It's already known that this system has stability problems and that some instructions don't work. But for the most part, the system runs and can run some basic programs without issue (probably).</p>
+<p>The following is my observations running various tests as I get a feel for the system and get to know it.</p>
+<h3 id="increment-ac-short">Increment AC (Short)</h3><pre><code>1        0200          *0200
+2
+3 00200  7001  START,  IAC             / Increment AC
+4 00201  2300          ISZ COUNT       / Increment and skip if 0
+5 00202  5201          JMP .-1         / Jump back to increment
+6 00203  5200          JMP START       / Jump to START
+7
+8        0300  COUNT=  0300
+9                      $
+</code></pre>
+<p>This program seems perfectly stable; the system was left running for 7 minutes without any crashes or the system locking up. The system draws approximately 1.4A at 240V.</p>
+<h3 id="increment-ac-long">Increment AC (Long)</h3><pre><code>1        0200          *0200
+2
+3 00200  7300  START,  CLA CLL     / AC = 0, L = 0
+4 00201  7001  LOOP,   IAC         / Increment AC
+5 00202  2207          ISZ COUNT   / Increment COUNT, skip if zero
+6 00203  5202          JMP .-1
+7 00204  2210          ISZ COUNT2  / Increment COUNT2, skip if zero
+8 00205  5204          JMP .-1
+9 00206  5201          JMP LOOP
+10
+11 00207  0000  COUNT,  0000
+12 00210  0000  COUNT2, 0000
+</code></pre>
+<p>Having spent the time to decompile this program, I was really disappointed to find out it's identical to the previous, except it counts twice. It doesn't even run noticeably slower.  The behaviour of this little programme is identical to the short version.</p>
+<h3 id="console-print-test">Console Print Test</h3><p> This test will sequentially print out all possible ASCII characters in a loop. The output looks like this:</p>
+<pre><code>?? ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ
+
+
+123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+
+
+?? ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ
+
+
+123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+</code></pre>
+<pre><code>1        0000          *0000
+2
+3 00000  7001  START,  IAC         / Increment AC
+4 00001  6046          TLS         / Print character in AC, clear printer flag
+5 00002  6041  WAIT,   TSF         / Skip when printer is ready
+6 00003  5002          JMP WAIT    / Wait for printer
+7 00004  5000          JMP START   / Repeat forever
+8
+9                      $
+</code></pre>
+<p><strong>Session 1:</strong> This program crashes anywhere between 30 seconds and 2 minutes. The crashes I have seen stopped at addresses 0002 and 0003. When crashed, the address and data lights remain static, but the run light remains on.</p>
+<p><strong>Session 2</strong>: On another day, I tried exactly the same program, it was about 17° in the room, and the Machine was starting from cold. It ran for about 5 minutes without any issues.</p>
+<h3 id="console-echo-test">Console Echo Test</h3><pre><code> 1        0000          *0000
+ 2
+ 3 00000  6032  LOOP,   KCC         / Clear keyboard flag and AC
+ 4 00001  6031  WAITK,  KSF         / Skip if keyboard flag is set
+ 5 00002  5001          JMP WAITK   / Wait for key
+ 6 00003  6036          KRB         / Read key into AC, clear keyboard flag
+ 7
+ 8 00004  6046          TLS         / Send AC to teleprinter
+ 9 00005  6041  WAITT,  TSF         / Skip if printer ready
+10 00006  5005          JMP WAITT   / Wait for printer
+11 00007  5001          JMP WAITK   / Wait for next key
+</code></pre>
+<p>This program ran without any difficulties. Albeit, I did have trouble trying to program it into the machine. </p>
+<h3 id="system-startup">System Startup</h3><p><strong>Observation 1:</strong> Here, you can see that the system has gotten stuck in a state where it's not completing an address load. Soon after, I was able to unstick it by playing with the HALT, CLEAR and CONT. My suspicion is that there is a flip-flop somewhere that gates the major machine cycles, and that on power-up, it was not cleared. <em>Is this indicative of a fault, or is the PDP-8e power-on circuit not always effective?</em></p>
+<figure class="kg-card kg-video-card kg-width-regular kg-card-hascaption" data-kg-custom-thumbnail="" data-kg-thumbnail="https://blog.tephra.me/content/media/2026/06/20260629_201021_thumb.jpg">
+<video controls="" playsinline="" poster="/content/media/2026/06/20260629_201021_thumb.jpg" preload="none" src="/content/media/2026/06/20260629_201021.mp4"></video>
+<figcaption><p><span style="white-space: pre-wrap;">Startup Issue</span></p>
+</figcaption>
+</figure><h2 id="attempts-to-improve-stability">Attempts to Improve Stability</h2><p>From previous experience, the major things that affect system stability are voltage, contacts, and signal integrity. In the following sections, I will explain how I have addressed each of these.</p>
+<h3 id="card-cleaning-contacts">Card Cleaning Contacts</h3><p>To start with, I removed the cards one by one and thoroughly cleaned the card edge connectors. I clean them using cotton buds and CRC Precision Co Contact cleaner; it's my preference because it does not leave an oily residue behind. I also squirted a liberal amount into the back plane and re-seated the cards a couple of times.</p>
+<p>I also took the time to spot clean the board to remove any contamination that was sitting across multiple traces. While I had the boards out, I also spent some time cleaning flux off some of the chips.</p>
+<p>While working on the UART card, I found a loose jumper bridge. It had previously been cut; one side was connected, but the other side was loose and spinning around. Given enough vibration or bad luck, it may have made accidental contact so it was removed.</p>
+<h3 id="reordering-cards">Reordering Cards</h3><p>With the cards out, it was an appropriate time to re-evaluate the order in which the cards should be installed in a machine. When I first examined the card order, I was a little surprised by the placement of the bus load card. Generally, those kinds of bus termination cards are installed at the end of the bus to reduce reflections and improve bus signal integrity.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="636" loading="lazy" src="/content/images/2026/07/image.png" width="737"/></figure><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="589" loading="lazy" src="/content/images/2026/07/image-1.png" width="769"/></figure><p>As per the documentation, the Bus Loads should be installed in the "last slot". I take that to mean in the last slot in the backplain.  I took the time to reinstall the cards more in line with DEC's recommendation.</p>
+<h3 id="backplane-contact-damage">Backplane Contact Damage</h3><p>While I had the boards out, I spent some time inspecting the backplane. I did find a location where some of the plastic had broken off, and two pins were extremely close to touching.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="711" loading="lazy" src="/content/images/2026/07/20260630_220938.jpg" width="1314"/></figure><p>This was slot 11, one that was previously unused. Fortunately, the solution was rather straightforward; all I did was install the UART card into that slot.</p>
+<h3 id="power-connector-cleaning">Power Connector Cleaning</h3><p>During some testing, I found that I was losing 0.23 volts between the power supply and logic chips. This was enough to fall just below the 4.75V minimum voltage for TTL chips.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1125" loading="lazy" src="/content/images/2026/07/20260701_183304.jpg" width="2000"/></figure><p>To address the voltage drop, I cleaned and tightened all of the connectors. Both the MATE-N-LOK and the quick-connect spade terminals.</p>
+<figure class="kg-card kg-video-card kg-width-regular" data-kg-custom-thumbnail="" data-kg-thumbnail="https://blog.tephra.me/content/media/2026/07/20260701_183953_thumb.jpg">
+<video controls="" playsinline="" poster="/content/media/2026/07/20260701_183953_thumb.jpg" preload="none" src="/content/media/2026/07/20260701_183953.mp4"></video>
+</figure><p>After cleaning the contacts, the voltage I was able to read on the chips was up to 4.9V. Not perfect, but it's now within speck.</p>
+<h2 id="did-we-solve-the-stability-problems">Did we solve the stability problems?</h2><p>No, it still crashes every couple of minutes. Lots more work to go.</p>
+<figure class="kg-card kg-video-card kg-width-regular" data-kg-custom-thumbnail="" data-kg-thumbnail="https://blog.tephra.me/content/media/2026/07/20260702_185717_thumb.jpg">
+<video controls="" playsinline="" poster="/content/media/2026/07/20260702_185717_thumb.jpg" preload="none" src="/content/media/2026/07/20260702_185717.mp4"></video>
+</figure><p>The next step is to try and isolate this fault or try and find other problems. I have been informed that the rim loader does not work properly, so that is probably the next thing to work on.</p>
+<p>There is hopefully enough functionality running that I will be able to rewrite the rim loader to avoid any particularly unstable instructions. Doing so well greatly increases the speed at which I can diagnose faults.</p>

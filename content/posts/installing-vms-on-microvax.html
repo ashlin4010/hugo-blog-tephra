@@ -1,0 +1,123 @@
+{
+  "slug": "installing-vms-on-microvax",
+  "title": "MicroVMS 4.7 Installation on a MicroVAX II",
+  "date": "2023-11-17T21:39:19Z",
+  "draft": false,
+  "tags": [
+    "Emulation",
+    "VAX",
+    "DEC"
+  ],
+  "description": "This is a rough guide on installing VMS 4.7 into a MicroVAX II  running an MFM Emulator and GoTek floppy Emulator.",
+  "cover": "/content/images/2023/11/1070_2.jpg",
+  "preview": "/covers/installing-vms-on-microvax.webp"
+}
+<p>This is a rough guide on installing VMS 4.7 into a MicroVAX II  running an MFM Emulator and GoTek floppy Emulator.</p>
+<h2 id="required-equipment">Required Equipment</h2><ul><li>MicroVAX II</li><li><a href="https://github.com/open-simh/simh">OpenSIMH v4.1 Simulator</a> (<a href="https://drive.google.com/file/d/1Qlwx0830x9vr5MTxvU82qhvbFIM-X-kE/view?usp=drive_link">Pre-built Simulator</a>)</li><li>GoTek Emulator</li><li><a href="https://www.pdp8online.com/mfm/mfm.shtml">MFM Emulator</a></li><li><a href="https://drive.google.com/file/d/1nFGPBlj6tDZNX4hVdZ8BZ0TX8XA5UkPY/view?usp=drive_link">VMS 4.6</a> and <a href="https://drive.google.com/file/d/1cOfPO4ZXTgSHFsCqro7VsHFphZppEAD9/view?usp=drive_link">VMS 4.7</a></li><li><a href="https://drive.google.com/file/d/1LHZIWEeejjpWDiZ_W73qxPf7mhKDcclt/view?usp=sharing">MicroVAX-II Diagnostics (MDM)</a> (<a href="https://forum.vcfed.org/index.php?threads/microvax-ii-failure-on-boot.64203/">Source</a>)</li></ul><h2 id="overview">Overview</h2><p>Installing VMS without installation tapes is very involved and requires several workarounds. The general steps are as follows:</p>
+<ol><li>Create a VMS 4.7 Disk Image</li><li>Setup the MFM Emulator</li><li>Setup the Gotek</li><li>Perform a low-level format of the MFM drive</li><li>Setup a VMS Cluster</li><li>Copy uVMS 4.7 to the MicroVAX</li></ol><h2 id="key-terms-concepts">Key Terms &amp; Concepts</h2><h3 id="hardware-terms">Hardware Terms:</h3><ul><li>KA630 - MicroVax II CPU</li><li>RQDX3 - Disk &amp; Floppy Controller (Up to 4 devices)</li><li>DELQA - Ethernet Controller</li><li>RX50 - Dual-diskette Drive (Floppy Drive)</li><li>RX33 - Single Floppy Drive</li><li>TK50 - Tape Drive</li><li>RD51, RD52, RD53 - DEC MFM Drives (10MB, 30MB, 72MB)</li></ul><h3 id="console-boot-devices">Console Boot Devices:</h3><ul><li>DUA0 - Fixed Disk or Floppy</li><li>DUA1 - Fixed Disk or Floppy</li><li>DUA2 - Fixed Disk or Floppy</li><li>DUA3 - Fixed Disk or Floppy</li><li>XQA0 - Network Interface 0</li></ul><h2 id="create-a-vms-47-disk-image">Create a VMS 4.7 Disk Image</h2><p>Because no installation floppy disk images exist we have to install VMS from a tape image. However, no one has yet made a tape emulator, which means that we have to install VMS using Simh on a simulated machine and then copy that disk image to the MicroVAX.</p>
+<p>When writing this page OpenSIMH 4.1 does not have an official release. However, you can download the latest automated build from the "<a href="https://github.com/open-simh/simh/actions">Actions</a>" tab on the GitHub page or the link above.</p>
+<h3 id="install-vms-on-simh">Install VMS on Simh</h3><p>Download and extract VMS 4.6 and VMS 4.7 into a single directory with MicroVAX2.exe. Install VMS 4.6 by following this <a href="https://gunkies.org/wiki/Installing_MicroVMS_V4.6_on_SIMH">guide</a>, but change the RQ0 to an RD53 and the disk file name to uVMS_4.7.RD5.</p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://gunkies.org/wiki/Installing_MicroVMS_V4.6_on_SIMH"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Installing MicroVMS V4.6 on SIMH - Computer History Wiki</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://gunkies.org/favicon.ico"/><span class="kg-bookmark-author">Computer History Wiki</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" onerror="this.style.display = 'none'" src="https://gunkies.org/w/resources/assets/licenses/gnu-fdl.png"/></div></a></figure><p>Next, upgrade to VMS V4.7, you can find the steps <a href="https://gunkies.org/wiki/Installing,_Configuring,_and_Testing_A_VMS_V4.7_Local_Area_VAXcluster_on_SIMH#Upgrade_to_VMS_V4.7">here</a> under the section <em>Upgrade to VMS V4.7. </em>There is no need to install any of the cluster software.</p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://gunkies.org/wiki/Installing,_Configuring,_and_Testing_A_VMS_V4.7_Local_Area_VAXcluster_on_SIMH#Upgrade_to_VMS_V4.7"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Installing, Configuring, and Testing A VMS V4.7 Local Area VAXcluster on SIMH - Computer History Wiki</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://gunkies.org/favicon.ico"/><span class="kg-bookmark-author">Computer History Wiki</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" onerror="this.style.display = 'none'" src="https://gunkies.org/w/resources/assets/licenses/gnu-fdl.png"/></div></a></figure><p>For convenience here is an RD53 disc image with uVMS 4.7 already installed.<br/>Username: SYSTEM<br/>Password: microvax</p>
+<figure class="kg-card kg-bookmark-card kg-card-hascaption"><a class="kg-bookmark-container" href="https://drive.google.com/file/d/1XewUEVlLQQIhYdjnV3bUl1LW2hc5b5I6/view?usp=drive_link"><div class="kg-bookmark-content"><div class="kg-bookmark-title">uVMS_4.7.R53</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"/><span class="kg-bookmark-author">Google Docs</span></div></div></a><figcaption>RD53 Disc Image</figcaption></figure><h2 id="setup-the-mfm-emulator">Setup the MFM Emulator</h2><div class="kg-card kg-callout-card kg-callout-card-purple"><div class="kg-callout-emoji">🗒️</div><div class="kg-callout-text">This guide assumes you know how to use the MFM Emulator</div></div><p>Start by removing the old MFM drive if still installed and install the MFM Emulator.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" height="1500" loading="lazy" src="/content/images/2024/03/MFM.jpg" width="2000"/><figcaption>MFM Emulator In MicroVAX II</figcaption></figure><p>Power up the system and log into the Beaglebone. We will create a new drive that acts like the original RD53, the largest drive we can format (73 MB).</p>
+<pre><code>cd ~/emu
+./mfm_emu --drive 1 --file ../uVMS47.emu --initialize --cylinders 1024 --heads 8
+</code></pre>
+<p>For now, leave the emulator running, next time you wish to start the emulator with the same image use this command:</p>
+
+<pre><code>./mfm_emu --drive 1 --file ../uVMS47.emu
+</code></pre>
+<h2 id="setup-the-gotek">Setup the Gotek</h2><p>Unplug the RX50 floppy drive and plug in the GoTek, ensure that the GoTek has a jumper in position S0 and that no other jumpers are installed. Edit the <strong>FF.CFG</strong> file and set <strong><em>interface=shugart</em></strong> and <strong><em>host=dec</em></strong>.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" height="2667" loading="lazy" src="/content/images/2024/03/RX50_GoTek.jpg" width="2000"/><figcaption>GoTek In MicroVAX II</figcaption></figure><h2 id="perform-a-low-level-format-of-the-mfm-drive">Perform a Low-level format of the MFM Drive</h2><p>In this step, we will perform a low-level format of the MFM drive. We can do this with the MicroVAX-II Diagnostics (MDM) distributed on floppy disks.</p>
+<p>However, there is a slight catch. The MDM floppy disk images that are commonly available are in a format understood by Simh but not by the GoTek, so first they must be converted.<br/><br/>Someone has made a little Python script to do the conversion, you can find it <a href="https://forum.vcfed.org/index.php?threads/d-gesswein-mfm-emulator-and-simh.1245248/page-2#post-1358044">here</a>, but if you don't want the hassle pre-converted files can be found below, simply copy them onto the GoTek.</p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://drive.google.com/file/d/1Zv_1QBsOvv3_SbNwfpVkCayw0UpJaZMq/view?usp=drive_link"><div class="kg-bookmark-content"><div class="kg-bookmark-title">MDM_converted.zip</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"/><span class="kg-bookmark-author">Google Docs</span></div></div></a></figure><h3 id="boot-the-mdm">Boot the MDM</h3><p>Copy the MDM image to the GoTek and power on the system.<br/>From the console to boot to the floppy drive enter this command <strong><em>b dua1</em></strong><br/>Follow the instructions from the MDM, inserting the next floppy as requested.</p>
+<p> The first thing we will do is get the MAC address of the DELQA. Select option 2,  <strong><em>Display System Configuration and Devices </em></strong>and record the Mac address.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="262" loading="lazy" src="/content/images/2024/03/2.PNG" width="495"/></figure><p>Now we get to format the disk, the tool can be found under<br/><strong><em>Display the Service Menu &gt;<br/>Display the device menu &gt;<br/>RQDXA &gt;<br/>Display the device utilities menu &gt;<br/>Formatter for RD53, RD52 and RD51 Winchester</em></strong><br/>Use the default settings and format DUA0 (Drive 0). This may take a few minutes, once complete you can reset the system and return to the console.</p>
+<h2 id="setup-a-vms-cluster">Setup a VMS Cluster</h2><p>The VMS Cluster will allow us to boot the MicroVAX over the network, it will also allow us to copy a network disk (our pre-made VMS4.7 image) onto the MFM emulator.</p>
+<p>To set up the cluster follow this guide:</p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://gunkies.org/wiki/Installing,_Configuring,_and_Testing_A_VMS_V4.7_Local_Area_VAXcluster_on_SIMH"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Installing, Configuring, and Testing A VMS V4.7 Local Area VAXcluster on SIMH - Computer History Wiki</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://gunkies.org/favicon.ico"/><span class="kg-bookmark-author">Computer History Wiki</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" onerror="this.style.display = 'none'" src="https://gunkies.org/w/resources/assets/licenses/gnu-fdl.png"/></div></a></figure><p>Once the cluster is set up add a new node for the MicroVAX, and use the MAC address we got from the MDM.<br/><br/>Shut down the cluster edit the <em>microvax2.ini</em> file, and set RQ1 to use the image file uVMS_4.7.RD53 that we made previously. Connect the MicroVAX to an Ethernet Port on the system running the cluster and start both the cluster and MicroVAX.</p>
+<h2 id="copy-uvms-47-to-the-microvax">Copy uVMS 4.7 to the MicroVAX</h2><p>We are now ready to install VMS into the MicroVAX. Start both the Cluster and MicroVAX.</p>
+<h3 id="boot-the-microvax-from-the-cluster">Boot the MicroVAX from the Cluster</h3><p>From the console run the command "<strong><em>b XQA0</em></strong>", this will instruct the MicroVAX to try boot from the cluster.</p>
+<h3 id="copy-vms-to-the-microvax">Copy VMS to the MicroVAX</h3><p>The last step is to copy the uVMS_4.7.RD53 disk image into the MicroVAX, which can be done with these commands.</p>
+<pre><code>MOUNT/NOASSIST EARL$DUA1: MICROVMS
+MOUNT/FOREIGN MICRO$DUA0:
+BACKUP/IMAGE/IGNORE=INTERLOCK EARL$DUA1:  MICRO$DUA0:
+</code></pre>
+<p>If everything went correctly you will now be able to boot from the MFM Emulator, reset the system and run the command "<strong><em>b dua0</em></strong>".</p>
+<h2 id="congratulations">Congratulations</h2><p>Congratulations you have installed MicroVMS 4.7 onto a real MicroVAX II.<br/>For convenience here is a copy of the MFM emulator file with MicroVMS 4.7. The username is <strong>SYSTEM </strong>and the password is <strong>microvax</strong>.</p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://drive.google.com/file/d/1ZS-bR-_0qrM4S8B3_E3U2qgcCQA6ADyM/view?usp=drive_link"><div class="kg-bookmark-content"><div class="kg-bookmark-title">vax_RD53_uVMS_4.7.emu</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"/><span class="kg-bookmark-author">Google Docs</span></div></div></a></figure><figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://drive.google.com/file/d/1qc0X0TqnFGJsqxT2BalimIRXjgLR-Ppn/view?usp=drive_link"><div class="kg-bookmark-content"><div class="kg-bookmark-title">vax_RD53_formatted.emu</div><div class="kg-bookmark-description"></div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png"/><span class="kg-bookmark-author">Google Docs</span></div></div></a></figure><p></p>
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+<h2 id="everything-below-is-a-previous-attempt">Everything below is a previous attempt</h2><p>The above technique works better</p>
+<h2 id="create-floppy-installation-media">Create Floppy Installation Media</h2><p>As far as I am aware a tape emulator suitable for the MicroVAX does not exist which makes installing VMS a little more challenging. Fortunately, there is the GoTek floppy emulator which is supported by the RQDX3.</p>
+<p>As far as I can tell VMS 4.6/4.7 was never distributed on floppy disks this is a slight flaw in our plan of using the GoTek. Fortunately, VMS's backup utility can backup to floppy disks. In the following sections, we will install VMS 4.7 onto the SIMH MicroVAX II Simulator and then create a <strong>Bootable Standalone Backup</strong> and <strong>Backup Set</strong>.</p>
+<h3 id="2-create-a-bootable-standalone-backup">2. Create a Bootable Standalone Backup</h3><p>In this step, we will create a set of bootable floppy disk images that contain a backup utility that will allow us to restore a backup to our MFM disk.<br/>Pre-made images can be found <a href="https://drive.google.com/file/d/16MGKnfs6BjLHwk8iH-0zqOYOX7ihNq3T/view?usp=drive_link">here</a>.<br/><br/>If you wish to make the images yourself start the MicroVAX II Simulator using the following ini file:</p>
+<pre><code class="language-ini">SET CPU 4M
+SET CPU CONHALT
+
+SET CONSOLE LOG=INSTALL.LOG
+
+SET RQ0 ENA
+SET RQ0 RD54
+ATT RQ0 uVMS046.R54
+
+SET RQ1 ENA
+SET RQ1 RX33
+;ATT RQ1
+
+SET RQ3 DIS
+
+SET TQ0 DIS
+SET TQ1 DIS
+SET TQ2 DIS
+SET TQ3 DIS
+
+SET LPT DIS
+SET RL  DIS
+SET TS DIS
+
+SET XQ DIS
+;SET XQ  TYPE=DEQNA
+
+; Auto-Boot VMS
+EXPECT "&gt;&gt;&gt; " SEND "BOOT\r"; GO -Q
+
+BOOT
+</code></pre>
+<p>Boot to VMS using the command "<strong><em>B DUA0</em></strong>", once in VMS, run the following command and attach new floppy images when prompted.</p>
+<pre><code>$@sys$update:stabackit
+</code></pre>
+<p>Press Ctrl+e to halt the simulation, and attach a new disk with the following commands:</p>
+
+<pre><code>Ctrl+e
+ATT RQ1 DSKAxxxx.IMG
+c
+</code></pre>
+<h3 id="3-create-backup-set">3. Create Backup-Set</h3><p>Next, we need to create a backup set of the system disk. Again pre-made images are available <a href="https://drive.google.com/file/d/16MGKnfs6BjLHwk8iH-0zqOYOX7ihNq3T/view?usp=drive_link">here</a>. Making the backup set is much like making the bootable floppies except instead of 3 disks it takes almost 20.</p>
+<p>With VMS running attach a new disk to  RQ1 (ATT RQ1 DSKA0004.IMG). Next, we need to format and mount the first disk of the backup-set, using the following commands:</p>
+
+<pre><code>$INIT DUA1: BACKUP
+$MOUNT/FOREIGN DUA1: BACKUP
+</code></pre>
+<p>With the first floppy mounted, we can start the backup. We will be automatically prompted when we need to change to the next floppy. Like we have done before pause the simulation, attach the next disk, and continue the simulation.</p>
+
+<p>Run the following command to start the backup, note that each time you are prompted to confirm you need to swap floppy, this includes the first prompt.</p>
+
+<pre><code>$BACKUP/IMAGE DUA0: DUA1:SAVE_SET.BCK /SAVE_SET
+</code></pre>
+<p>After the completion of the backup stop and exit the simulation to close the file of the last floppy.</p>
+
+<h2 id="restoring-vms-from-the-backup">Restoring VMS From The Backup</h2><p>Load the newly created <strong>Bootable Standalone Backup</strong> and <strong>Backup Set</strong> onto the GoTek and boot from the <strong>Bootable Standalone Backup.</strong></p>
+<p>Once the system has booted we can run the backup command to restore the <strong>Backup Set</strong> to the MFM drive, effectively installing VMS. Change to the first backup floppy disk and run the following command:</p>
+
+<pre><code>$BACKUP/IMAGE DUA1:SAVE_SET.BCK/SAVE_SET DUA0:
+</code></pre>
+<p>When prompted swap to the next floppy image. If you are using SIMH halt the simulation with Ctrl+e and attach the next disc <code>ATT RQ1 DSKAxxxx.IMG</code> then resume the simulation with the <code>c</code> command.</p>
+
+<p>After restoring all the backup disks you can reboot the system and boot from DUA0 with the command "<strong>B DUA0</strong>".</p>

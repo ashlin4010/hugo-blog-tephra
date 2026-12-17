@@ -1,0 +1,65 @@
+{
+  "slug": "hello-world",
+  "title": "Hello world",
+  "date": "2022-04-22T03:23:36Z",
+  "draft": false,
+  "tags": [
+    "Blogging",
+    "Docker",
+    "Self-hosting"
+  ],
+  "description": "First ever blog post!\nDeploying Ghost with Docker Compose",
+  "cover": "/content/images/2022/05/photo-1637778352878-f0b46d574a04.jpg",
+  "preview": "/covers/hello-world.webp"
+}
+<p>This is my first ever blog post on my new site and I think it's going well. I have decided that for the first blog I would talk about deploying <a href="https://ghost.org/">Ghost</a>, the blog platform I am useing and some of my initial thoughts.</p>
+<h2 id="deploying-ghost-with-docker-compose">Deploying Ghost with Docker Compose</h2><p>I am going to assume that you already know how to use Docker Compose and all ready have setup a domain, SSL certificates and what not. I my case I am runmning <a href="https://github.com/docker/compose">Docker Compose</a> in an Ubuntu server with <a href="https://nginxproxymanager.com/">Nginx Proxy Manager</a> a reverse proxy.</p>
+<h3 id="docker-compose-file">Docker Compose File</h3><p>Simplicity first, I try to make everything I do as simple as possible because when it eventually breaks I am going to have to remember how it works to fix it.</p>
+<!--kg-card-begin: markdown--><pre><code class="language-yml">version: '3.1'
+
+services:
+  ghost:
+    image: ghost:4.44
+    restart: always
+    ports:
+      - 2368:2368
+    volumes:
+      - ./blog/:/var/lib/ghost/content
+    environment:
+      # see https://ghost.org/docs/config/#configuration-options
+      database__client: sqlite3
+      database__connection__filename: "content/data/ghost.db"
+      database__useNullAsDefault: "true"
+      database__debug: "false"
+      url: "https://blog.tephra.me"
+</code></pre>
+<!--kg-card-end: markdown--><p>With simplicity in mind I decided to go with sqlite3 for the database with the creatively named database file <em>ghost.db</em>. I also specified that Ghost shoud user the local folder <em>./blog </em>to store all of it's data files, this makes backing up the blog extremely simple. Lastly I updated the url that I had already pre-configured.</p>
+<h2 id="initial-setup">Initial Setup</h2><p>With the Ghost running it was time to set it up. I opened up my web browser and navigated to the site and I was surprised to see a default page talking about Ghost, I was expecting to see the configuration page much like you woud see in <a href="https://wordpress.com/">WordPress</a>. </p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" height="959" loading="lazy" src="/content/images/2022/04/Ghost.png" width="1652"/><figcaption>Ghost's Default Page</figcaption></figure><p>I after looking around on the default page trying to figure out how to get in the admin panel I eventually had to Google it, it's <em>/ghost, </em>unhelpfully. This default page woud be more helpful if it have some instructions or event just a link to the admin page.</p>
+<p>Once I was in, I first set about disabling social media integration because I don't use social media. Next was to disable subscriptions, I don't want people to subscribe and I don't want users to sign up either. I this proved to be a little more difficult to do that it should have been, to disable the sign up/subscribe buttons you need to remove then by adding some custom css to the site.</p>
+<!--kg-card-begin: markdown--><pre><code class="language-html">&lt;style type='text/css'&gt;
+    /* Hide the Membership/Subscribe subsystem */
+    a.gh-head-button,
+    #ghost-portal-root,
+    .footer-cta,
+    .gh-head-actions,
+    .site-footer a[href^="https://ghost.org"] { display: none; }
+    .gh-head-inner { grid-template-columns: auto auto; }
+    .gh-head-brand { max-width: 400px; }
+    .site-footer-nav ul, .gh-head-menu { justify-content: flex-end; }
+
+    /* make serif Article font match sans-serif index page font */
+    /* Set font-family on body if you want to tweak it. */
+    article.post p {
+        font-family: inherit;
+    }
+&lt;/style&gt;
+</code></pre>
+<!--kg-card-end: markdown--><h2 id="overall-impression">Overall Impression</h2><p>Overall I am quite happy with Ghost, it's simple to use and much faster than WordPress. But where are a few things I don't like:</p>
+<!--kg-card-begin: markdown--><ul>
+<li>No spell check</li>
+<li>No syntax highlighting by default</li>
+<li>I can't figure out how to preview a post</li>
+<li>I don't have as much fine grain control as I would like over posts</li>
+</ul>
+<!--kg-card-end: markdown--><p>Regardless I think I'm going to continue to use Ghost but I will have to look into finding solutions for my above problems.</p>

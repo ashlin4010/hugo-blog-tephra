@@ -1,0 +1,84 @@
+{
+  "slug": "decoding-convergent-technologies-aws-fonts",
+  "title": "Decoding Convergent Technologies Fonts",
+  "date": "2022-07-11T05:19:04Z",
+  "draft": false,
+  "tags": [
+    "AWS",
+    "Convergent Technologies",
+    "Ngen",
+    "IWS",
+    "Font",
+    "Portfolio"
+  ],
+  "description": "Understanding the fonts used in the Burroughs B20 series of machines. Also known as the Convergent Technologies AWS, IWS or NGEN.",
+  "aliases": [
+    "/decoding-convergent-technologies-aws-fonts/"
+  ],
+  "cover": "/content/images/2022/07/AWS-screen-2.png",
+  "preview": "/covers/decoding-convergent-technologies-aws-fonts.webp"
+}
+<p>The AWS's video system is only capable of disaplying text and line drawing characters with no support for bitmap graphics. In this blog post I am going to look into how Convergent Technologies implemented the AWS's video.</p>
+<h2 id="font-roms-an-overview">Font ROMs: An overview</h2><p>At its simplest a font ROMs accepts two inputs via its address lines: a character code (ASCII) and character row number (pixel row number). The output from the ROM is one row of pixels the width of the character, 0 and 1 determining whether or not the pixel should be enabled.</p>
+<p>For example, take the 2732, a generic ROM chip, with 12 address lines and 8 output lines. If we use ASCII for our character code we will need to use address 7 bit to lookup a character.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="787" loading="lazy" src="/content/images/2022/07/ASCII-Table.png" width="1118"/></figure><p>Next we need to decide how big shoud our character bitmap shoud be, one of our dimensions is all ready defind by the ROM chip. Effectively the maximum width of any character is fixed at 8 pixels, the output of the ROM. We have 5 bits remaining to work with, if we used all 5 bits we woud have characters 8x32, which is much too tall. So instead if only 4 bits are used we get a much more reasonable 8x16 character bitmaps.</p>
+<p>So far 11 of 12 address bit have been used. The remaining bit coud be left unused giving use 128 (2^7) characters with a bitmap size of 8x16. However that woud effectively waste half of the ROM, instead wel'll designate the last bit as “<em>Font Select</em>” bit, this in essence splits the ROM in half. This allows us to have two separate fonts each with 128 character.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-0.png"/><figcaption>Font ROM Pin Assignment </figcaption></figure><p>Characters can be read from the ROM using the address <em>FCCCCCCCRRRR</em> where <em>"F"</em> selects the font (upper/lower), “CCCCCCC” is the character code (ASCII) and “RRRR”is the 16 character rows, ranging from 0000 to 1111.</p>
+<div class="kg-card kg-callout-card kg-callout-card-blue"><div class="kg-callout-emoji">🗒️</div><div class="kg-callout-text">How ROM address lines are assigned do not have to follow the <em>FCCCCCCCRRRR </em>convention, any format could be used.</div></div><h3 id="example">Example</h3><p>For example <strong>0 1001000 0010</strong> would give us the third row (<strong>0010</strong>) of the letter <em>H (</em><strong>1001000</strong><em>) </em>from the top most font.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-1.png"/></figure><hr/><h2 id="aws-font-and-video-system">AWS Font and Video System</h2><p>The AWS is capable of 256 unique characters with a size of 9 x 11 pixels and a screen size of 80 columns and 28 lines. Additionally the AWS has four hardware implemented features; bright characters, character underlining, line drawing characters and a half-pixel-shift.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" height="696" loading="lazy" src="/content/images/2022/07/video-logic.png" width="885"/><figcaption>AWS HardwareManual Vol1: Page 274</figcaption></figure><p>At the heart of the AWS’s video system sits the Intel 8275 CRT Controller, together with a character ROM and some additional hardware trickery it's responsible for generating the AWS’s video signals that get sent to the built-in CRT.</p>
+<h3 id="aws-font-rom">AWS Font ROM</h3><p>Accessing the AWS font ROM is no different to a typical font but to correctly decode the AWS font ROM you first must understand how the AWS video system differs from a typical Intel 8275 CRT Controller implementation.</p>
+<p>The AWS has two methods for generating characters, <em><strong>normal mode</strong></em> and <em><strong>line drawing mode</strong></em>. A typical Intel 8275 CRT Controller implementation has only one method which simply involves reading one pixel row of a single character at a time and shifting it out with a register to the display.</p>
+<h3 id="normal-mode">Normal Mode</h3><p>However the AWS does things a little differently, in <strong><em>normal mode</em> </strong>a character is made up of 11 rows of 9 pixels. Of those 9 pixels the 7 center most come from the ROM and the 2 outermost are left blank. The remaining last bit, bit 8, of the ROM is used to indicate if there should be a half-pixel-shift.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-2.png"/><figcaption>Generation of Normal Characters</figcaption></figure><p>This half-pixel-shift moves all the pixels on the current character row by half a pixel when shifting data out to the CRT from the parallel-in/serial-out shift register. You have to remember that the characters are being drawn on a CRT, it has no understanding of pixels, either the beam is on or the beam is off.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-3.png"/><figcaption>Decoding Half-bit-shift</figcaption></figure><h3 id="line-drawing-mode">Line Drawing Mode</h3><p>The <em><strong>line drawing mode</strong></em> of the AWS is a little more complicated. In normal mode only the 7 center most pixels can be controlled by the ROM, this would result in gaps between any line characters. To make matters worse there are only 7 pixels available from the ROM to make up a cell with a width of 9 pixels. The solution, the AWS uses some of the 7 pixels more than once in some of the rows.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-4.png"/><figcaption>Generation of Line-Drawing Character</figcaption></figure><p>This solution is does solve the problem of only having 7 of the 9 bits required to create a line drawing character. However it does have the limitation that only some shapes are possible to make and complicates the design of new characters.</p>
+<figure class="kg-card kg-image-card kg-card-hascaption"><img alt="" class="kg-image" loading="lazy" src="/content/images/decoding-convergent-technologies-aws-fonts-5.png"/><figcaption>Line-Drawing Character from ROM</figcaption></figure><hr/><h2 id="iws-and-ngen-fonts">IWS and NGEN Fonts</h2><p>Unlike the AWS the IWS and NGEN use memory mapped fonts, fonts that are keeped in a specific memory location. The system would be able to change font at any time simply by copping a font file to memory. Both the IWS and NGEN are capable of displaying 256 characters. The IWS has 10 x 15 characters and the NGEN has 9 x 12 characters.</p>
+<h3 id="font-format">Font Format</h3><p>The format used by the IWS and NGEN is more or less the same. A <strong>.font</strong> file contains 256 characters, these characters are encoded as simple bitmaps of a size of 16x16 (32 bytes). These bitmaps are simply stored sequentially. The IWS and NGEN read from the appropriate address and crop the bitmap to the appropriate size.</p>
+<p>At the end of the font there may be a <em><strong>Font Identification Segment</strong></em> with a length of 8 bits. It contains meta-data information describing what system a font is for, ect. This Font Identification Segment is not necessary and was only added in later versions of fonts and can be ignored.</p>
+<div class="kg-card kg-callout-card kg-callout-card-blue"><div class="kg-callout-emoji">🗒️</div><div class="kg-callout-text">Like the AWS the NGEN supports <em>half-pixel-shift</em> in a similar fashion, however the <em>half-pixel-shift</em> bit comes before the pixel bits, the opposite of the AWS. The IWS with larger bitmaps does not support <em>half-pixel-shift.</em></div></div><hr/><h2 id="font-viewer">Font Viewer</h2><p>This is a tool I made for viewing fonts for the Burroughs B20 series of machines. Also known as the Convergent Technologies AWS, IWS or NGEN. You can find more information and example fonts on the <a href="https://github.com/ashlin4010/Convergent-Technologies-Font-Viewer">Githup page</a>.</p>
+<!--kg-card-begin: html--><iframe height="600" src="https://ashlin4010.github.io/Convergent-Technologies-Font-Viewer/" style="border: black solid 1px;border-radius: 3px;" title="Font-Viewer" width="100%">
+</iframe>
+<figcaption style="margin-top: 0"><a href="https://ashlin4010.github.io/Convergent-Technologies-Font-Viewer/">Convergent Font Viewer</a> - <a href="https://github.com/ashlin4010/Convergent-Technologies-Font-Viewer">GitHub</a></figcaption><!--kg-card-end: html--><h2 id="references">References</h2><blockquote><a href="http://bitsavers.org/pdf/convergent/"><em>Bitsavers.org - Convergent Technologies Documentation</em></a></blockquote>
+<div class="kg-card kg-file-card kg-file-card-medium">
+<a class="kg-file-card-container" download="" href="/content/files/2022/07/A-09-00111-01-A_AWS-2x0_HardwareManual_Vol1_Apr1982_ocred-1.pdf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">A 09 00111 01 A AWS 2x0 HardwareManual Vol1 Apr1982 ocred</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">A-09-00111-01-A_AWS-2x0_HardwareManual_Vol1_Apr1982_ocred.pdf</div>
+<div class="kg-file-card-filesize">39 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>
+<div class="kg-card kg-file-card kg-file-card-medium">
+<a class="kg-file-card-container" download="" href="/content/files/2022/07/1166204_B20_Font_Reference_R3.0_Mar84.pdf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">1166204 B20 Font Reference R30 Mar84</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">1166204_B20_Font_Reference_R3.0_Mar84.pdf</div>
+<div class="kg-file-card-filesize">1 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>
+<div class="kg-card kg-file-card kg-file-card-medium">
+<a class="kg-file-card-container" download="" href="/content/files/2022/07/B20_Brochure_Jun82.pdf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">B20 Brochure Jun82</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">B20_Brochure_Jun82.pdf</div>
+<div class="kg-file-card-filesize">10 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>

@@ -1,0 +1,55 @@
+{
+  "slug": "convergent-technologies-aws",
+  "title": "Convergent Technologies AWS",
+  "date": "2022-07-11T02:24:29Z",
+  "draft": false,
+  "tags": [
+    "AWS",
+    "Convergent Technologies"
+  ],
+  "description": "Some time ago I found on facebook marketplace a box of scrap electronic boards. In that box there were the remnants of at least two systems. A Honeywell Bull XPS-100 and the CPU board of a Convergent Technologies AWS.",
+  "cover": "/content/images/2022/07/B21_Brochure_Image-1.png",
+  "preview": "/covers/convergent-technologies-aws.webp"
+}
+<p>Some time ago I found on facebook marketplace a box of scrap electronic boards. In that box there were the remnants of at least two systems. A Honeywell Bull XPS-100 and the CPU board of a Convergent Technologies AWS. For some time I had been planning on learning how to build a simple computer from logic chips and my hope was that I would be able to salvage some components from the facebook stuff. But after finding the AWS CPU board I had a change of plan and decided to attempt to repurpose it into a simple arcade machine, mostly as just a learning exercise.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1708" loading="lazy" src="/content/images/2022/07/AWS-turbo-CPU-board-1.jpg" width="2000"/></figure><h2 id="aws-overview">AWS Overview</h2><p>The Convergent Technologies AWS was an 8086 or 8085 based computer from the early 80s. The system could be configured with a maximum of 512k of memory and several configurations of floppy and harddrives. For a display it had a built in black and white crt capable of 80 columns and 29 rows with 256 characters. Later models of the AWS could supposedly suport color and bitmap graphics.</p>
+<figure class="kg-card kg-gallery-card kg-width-wide"><div class="kg-gallery-container"><div class="kg-gallery-row"><div class="kg-gallery-image"><img alt="" height="524" loading="lazy" src="/content/images/2022/07/AWS-line-up.png" width="879"/></div><div class="kg-gallery-image"><img alt="" height="803" loading="lazy" src="/content/images/2022/07/B21_Brochure_Image-2.png" width="1402"/></div><div class="kg-gallery-image"><img alt="" height="322" loading="lazy" src="/content/images/2022/07/Screenshot-from-2022-07-11-14-34-41.png" width="433"/></div></div></div></figure><h2 id="turbo-cpu-board">Turbo CPU Board</h2><p>The AWS consisted of several boards with different functions, the board I found happened to be the “TURBO CPU” board which fortunately includes everything required for the system to run, at least to some extent. The CPU board consists of the 8086 microprocessor, 512k memory, serial interface, DMA controller, video system, programmable timer and bootstrap ROM.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="829" loading="lazy" src="/content/images/2022/07/AWS-Architecture-1.png" width="1367"/></figure><p>The CPU board has three connectors labeled J1, J2 and J3. J1, J2 connect to the AWS’s motherboard which in turn connects to power, external connectors and other logic boards.</p>
+<p>The J1 connector is used to conntect with peripheral devices like the keyboard, speaker, cluster interface disaply and reset button. It is also provides the CPU board with power and ground.</p>
+<p>The J2 connector is used to conntect to the floppy and hard drive controller board, it carries the necessary connections for the CPU board to communicate with the rest of the system. At this stage I believe that the functions of the floppy and hard drive controller board are not absolutely necessary for the system to operate.</p>
+<p>The J3 connector is an expansion port of sorts, the documentation suggests it was intended for a more advanced video display circuit. Unfortunately I have not been able to find one or any documentation, most likely they never made it into production. However Convergence Technologies did make a 512K memory expansion module for the J3 expansion connector.</p>
+<h2 id="cpu-board-connector-pinouts">CPU Board Connector Pinouts</h2><p>I have been slowly working out the pinout of the connectors you can view the current pinout below. </p>
+<figure class="kg-card kg-bookmark-card"><a class="kg-bookmark-container" href="https://docs.google.com/spreadsheets/d/1jZ8j-oX2J7nx84wQi77XRIe0v6Sme-EzvkCRrHSegB0/edit?usp=sharing"><div class="kg-bookmark-content"><div class="kg-bookmark-title">Pinout</div><div class="kg-bookmark-description">Sheet1 Pin,Lable,I/O,Description,Custom adaptor,Notes,Current adaptorJ1-1,5v,-,5V,5V,5VJ1-2,5v,-,5V,5V,5VJ1-3,unused?,-,unused?,NC,NCJ1-4,unused?,-,unused?,NC,NCJ1-5,GND,-,GND,GND,GNDJ1-6,GND,-,GND,GND,GNDJ1-7,Reset SW-,I,Reset switch with debouncer (Active low?),Switch to ground,SWJ1-8,...</div><div class="kg-bookmark-metadata"><img alt="" class="kg-bookmark-icon" loading="lazy" src="https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico"/><span class="kg-bookmark-author">Google Docs</span></div></div><div class="kg-bookmark-thumbnail"><img alt="" loading="lazy" src="https://lh4.googleusercontent.com/T3WZYuGJxJXLRtL887mVb2xjh-SAVW1MZzc2B3NWEyjoe8wkv5k2_c-GC1EIaQrY7omIQ5nhqQFnFA=w1200-h630-p"/></div></a></figure><h2 id="coming-up">Coming Up</h2><p>In the next few blog post I plan to document my attempts to get my AWS CPU board working and perhap describe how some of it functions as I understand it.</p>
+<h2 id="research">Research</h2><p>The majority of the information I have used to research the AWS came for two places, <a href="http://bitsavers.org/pdf/convergent/aws_iws/">bitsavers.org</a> and from the blog site <a href="https://convergentaws.blogspot.com/">Convergent Technologies IWS &amp; AWS</a> run by the user Forgotten Machines. Without the information they provided getting the AWS to function would be considerably more difficult.</p>
+<p><strong><em>Reference Materials</em></strong></p>
+<blockquote><a href="http://bitsavers.org/pdf/convergent/">Bitsavers.org - Convergent Technologies Documentation</a></blockquote>
+<div class="kg-card kg-file-card">
+<a class="kg-file-card-container" download="" href="/content/files/2022/07/A-09-00111-01-A_AWS-2x0_HardwareManual_Vol1_Apr1982_ocred.pdf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">A 09 00111 01 A AWS 2x0 HardwareManual Vol1 Apr1982 ocred</div>
+<div class="kg-file-card-caption">Originally hosted by bitsavers.org OCR'd by Forgotten Machines</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">A-09-00111-01-A_AWS-2x0_HardwareManual_Vol1_Apr1982_ocred.pdf</div>
+<div class="kg-file-card-filesize">39 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>
+<div class="kg-card kg-file-card">
+<a class="kg-file-card-container" download="" href="/content/files/2022/07/B21_Brochure.pdf" title="Download">
+<div class="kg-file-card-contents">
+<div class="kg-file-card-title">B21 Brochure</div>
+<div class="kg-file-card-caption">Originally hosted by bitsavers.org</div>
+<div class="kg-file-card-metadata">
+<div class="kg-file-card-filename">B21_Brochure.pdf</div>
+<div class="kg-file-card-filesize">2 MB</div>
+</div>
+</div>
+<div class="kg-file-card-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><style>.a{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5px;}</style></defs><title>download-circle</title><polyline class="a" points="8.25 14.25 12 18 15.75 14.25"></polyline><line class="a" x1="12" x2="12" y1="6.75" y2="18"></line><circle class="a" cx="12" cy="12" r="11.25"></circle></svg>
+</div>
+</a>
+</div>

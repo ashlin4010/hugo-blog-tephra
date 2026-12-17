@@ -1,0 +1,36 @@
+{
+  "slug": "pdp-11-floating-point-instruction-repair-part-3",
+  "title": "PDP-11 Floating Point Instruction Repair - Part 3",
+  "date": "2025-10-24T06:55:24Z",
+  "draft": false,
+  "tags": [
+    "PDP-11",
+    "FIS",
+    "DEC"
+  ],
+  "description": "With basic functionality restored, we need to re-run the floating point diagnostics test (BKEAB0) and address any remaining problems.",
+  "cover": "/content/images/2025/10/20251018_195603.jpg",
+  "preview": "/covers/pdp-11-floating-point-instruction-repair-part-3.webp"
+}
+<p>With basic functionality restored, we need to re-run the floating point diagnostics test (BKEAB0) and address any remaining problems.</p>
+<h2 id="running-the-diagnostics">Running The Diagnostics</h2><p>When running the diagnostics, we unsurprisingly receive an error printed to the console.</p>
+<pre><code>ADR     PS     SP     ANS1   ANS2
+-----------------------------------
+004226  000050 000634 177520 017752
+004226  000050 000634 177520 017752
+004226  000050 000634 177520 017752
+</code></pre>
+<p>In this case, the error was in test 21, a basic subtraction. The first 16-bits were correct, but the lower 16 bits did not match the expected answer.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1252" loading="lazy" src="/content/images/2025/10/image.png" width="1833"/></figure><p>We should have gotten <em>177520,017552<strong> </strong></em>instead <em>177520 017752 </em>was returned by the computer. If we scrutinise the numbers closely we see that the 7th bit is set when it's not supposed to be, 552≠752.</p>
+<h2 id="identifying-the-faulty-component">Identifying the Faulty Component</h2><p>What we need to do now is identify where bit 7 is coming from and the path its taking through the Floating Point unit.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="935" loading="lazy" src="/content/images/2025/10/image-1.png" width="1000"/></figure><p>Referring to back to the block diagram, bit 7 has a very limited path it can take through the Floating Point unit. We trust the extended instruction set board so we can rule out any bits coming off from elsewhere in the system.</p>
+<p>The only possibilities are the bus drivers, FDR Mux, HSR Reg or MSR Reg. Initially, I spent a considerable amount of time attempting to track bit 7 throughout the microcode routine,  unfortunately it was just too complex to track it without building a simulation, and I did not have time for that.</p>
+<p>Switching tactic, I decided to exhaustively check all possible locations. I started with the FDR Mux and spent a lot of time trying to check all of its possible states by checking it on every micro state. I was not able to check every state but I was not able to identify any issues either.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1063" loading="lazy" src="/content/images/2025/10/image-2.png" width="2000"/></figure><p>Moving on to the HSR and MSR registers I begin by inspecting the two chips that are used for bits 7. Not finding anything, I decided to check some of the other chips in the same area. I found that the chip that does bits 8 to 11 was bad.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1200" loading="lazy" src="/content/images/2025/10/20251018_192701.jpg" width="1872"/></figure><p>Now I am just waiting for a replacement chip to arrive from Ebay.</p>
+<p>Update: Replacement 74194 fixed it!</p>
+<h2 id="bonus-fix">Bonus Fix</h2><p>While I was debugging the system I had a small program running, it was just subtracting two floating point numbers in a loop. For about half an hour the program is running without issue then I noticed out of the corner of my eye that the microcode pattern head changed, it did not look the same as before.</p>
+<p>Single stepping through the microcode it was immediately obvious that something had broken and it was stuck in a very tight microcode loop.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="923" loading="lazy" src="/content/images/2025/10/image-4.png" width="990"/></figure><p>The first thing to check was the BUT (Branch Microcode Test). After a couple minutes of familiarising myself with BUT hardware used in the FP board I was able to track the the BUT MUX and BUT flags.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="545" loading="lazy" src="/content/images/2025/10/image-5.png" width="1371"/></figure><p>After a few minutes of investigation  I was able to identify that the chip that had failed was E09, the output had failed and it was only able to drive the line to 2V.</p>
+<p>Replacing the 74H50 fix the microcode loop and the FP unit was restored to its previously less broken state.</p>

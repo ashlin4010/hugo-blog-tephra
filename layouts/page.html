@@ -1,8 +1,14 @@
 {{ define "main" }}
 <article>
-  <h1>{{ .Title }}</h1>
-  <p>{{ .Date.Format "2 January 2006" }} {{ with .Params.author }} · {{ . }}{{ end }}</p>
-  {{ with .Params.cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
-  {{ .Content }}
+{{ if .Section }}{{ partial "meta.html" (dict "post" . "showTags" true) }}{{ end }}
+<h1>{{ .Title }}</h1>
+{{ with .Params.cover }}<img class="cover" src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
+{{/* Ghost exports contain root-relative URLs. Respect the Pages project path. */}}
+{{ $body := .Content }}
+{{ if eq .File.Ext "html" }}
+  {{ $body = replaceRE `(href|src|poster)="/([^/])` (printf `${1}="%s${2}` ("" | relURL)) $body }}
+{{ end }}
+<div class="body">{{ $body | safeHTML }}</div>
+<div class="bar pager">{{ with .NextInSection }}<a href="{{ .RelPermalink }}">← {{ .Title }}</a>{{ end }}{{ with .PrevInSection }}<a href="{{ .RelPermalink }}">{{ .Title }} →</a>{{ end }}</div>
 </article>
 {{ end }}

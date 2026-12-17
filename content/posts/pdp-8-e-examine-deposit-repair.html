@@ -1,0 +1,31 @@
+{
+  "slug": "pdp-8-e-examine-deposit-repair",
+  "title": "PDP-8/e Examine & Deposit Repair",
+  "date": "2026-08-02T05:52:14Z",
+  "draft": false,
+  "tags": [
+    "PDP-8e",
+    "DEC",
+    "PDP-8"
+  ],
+  "description": "For this PDP-8/e system, I have two sets of boards; one set is mostly functional, while the other set is only capable of loading addresses. All other console functions don't work. This includes examine and deposit.",
+  "cover": "/content/images/2026/08/video-capture-t0005.79seg-4060.png",
+  "preview": "/covers/pdp-8-e-examine-deposit-repair.webp"
+}
+<p>For this PDP-8/e system, I have two sets of boards; one set is mostly functional, while the other set is only capable of loading addresses. All other console functions don't work. This includes examine and deposit.</p>
+<h2 id="symptoms">Symptoms</h2><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1080" loading="lazy" src="/content/images/2026/08/video-capture-t0036.00seg-5459.png" width="1920"/></figure><p>Pressing examine causes the wrong address to be loaded and no data is causes the wrong address to be loaded. This fault is isolated to M8310 – Major Control.</p>
+<h3 id="questions">Questions</h3><p>How does the data flow from the switch to the display and auto-increment?<br/>What signals going into Major Control are important?<br/>What signals coming out of Major Control are important?</p>
+<h2 id="prerequisite-reading">Prerequisite Reading</h2><p>Before we can start fixing any problems, we need to read up on the relevant documentation.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="574" loading="lazy" src="/content/images/2026/08/data-src-image-d302b9b5-8386-4893-978f-eba6e2133b31.png" width="827"/></figure><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="698" loading="lazy" src="/content/images/2026/08/image-3.png" width="836"/></figure><h3 id="examine-flow-explanation">Examine Flow Explanation</h3><h4 id="1-bus-set-up">1: Bus Set Up</h4><p>Depressing the EXAM key asserts both <strong><em>BRK DATA CONT L</em></strong> and <em><strong>MD DIR L</strong></em>. These signals are necessary to read from memory and also allow the contents of the <em>MD BUS</em> to be applied to the <em>MB Register</em>.</p>
+<p><em><strong>BRK DATA CONT L</strong></em> is used to influence the state of <em>EN1</em>, one of the two select lines for the input register multiplexer.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="809" loading="lazy" src="/content/images/2026/08/image-4.png" width="960"/></figure><h4 id="2-alu-setup">2: ALU Setup</h4><p>The major states and Instruction Registers are disabled. Two control signals, <strong><em>MS, IR DISABLE L</em></strong> and <strong><em>KEY CONTROL L</em></strong>, are asserted.</p>
+<p><strong><em>MS, IR DISABLE L</em></strong> provides an arithmetic 0 at one input of the adder. This is done via the “Data Control Gates” selected by the DATA T and DATA F.</p>
+<p><strong>KEY CONTROL L</strong> is OR’ed with Buffered F to give <strong>BF + KC.</strong> In turn, <strong>BF + KC</strong> becomes <strong>EN0</strong> if TS1 is also active. <strong>BF + KC</strong> also asserts carry in logic.<br/>All of this provides the needed basic functionality to take the current address and increment it by one.</p>
+<h4 id="3-timing-start">3: Timing Start</h4><p><strong><em>CONT, DEP, EXAM</em>,</strong> switches trigger the assertion of the <strong><em>MEM START L</em></strong>. (KC8-EA)</p>
+<p><em>Some milliseconds later </em>(100us?), <strong><em>MEM START L</em></strong> is asserted, the <strong><em>RUN </em></strong>flip-flop is set, and a timing cycle begins. At TP1 time the PC Register is loaded with the next consecutive memory address (note that the nonincremented address remains in the CPMA Register until TP4 of the cycle).</p>
+<p>The operator can activate either the DEP, CONT, or EXAM key, causing <strong>MEM START L</strong> to be asserted. This signal sets the <strong><em>RUN</em></strong> flip-flop; the 1 output of the flip-flop causes <strong>RUN L</strong> to be asserted and provides a high level at the D-input of flip-flop E39B. The next clock pulse sets E39B; the O-output of the flip-flop places IC E43 in the right-shift mode, and the timing cycle begins.</p>
+<h2 id="testing">Testing</h2><p>Having a reasonably good idea of how the system does address auto-incrementation, I decided it would be a perfect time to test out my newly built <a href="/omniprobe/" rel="noreferrer">OmniProbe</a>. I selected the following signals to look at:</p>
+<p>RUN<br/>TS1, TS2, TS3, Ts4<br/>F, D, E<br/>EF2 - EN1 - M8310<br/>ED1 - DATA F - M8310<br/>EC2 - EN0 - M8310<br/>EB2 - DATA T - M8310<br/>EA2 - EN2 - M8310<br/>HM2 - CAR IN 12 - M8310<br/>HF1 - MB LOAD L - M8310<br/>HD1 - PC LOAD L - M8310</p>
+<h2 id="analysis">Analysis</h2><p>Taking a little bit of time to explore the logic captures and compare working boards to non-working boards, the problem became self-evident. On the broken board, <strong><em>PC LOAD</em></strong> was permanently asserted. It's used to latch MA + 1 into PC, one of the core functions of the auto-increment.</p>
+<figure class="kg-card kg-image-card kg-width-wide"><img alt="" class="kg-image" height="740" loading="lazy" src="/content/images/2026/08/download.png" width="1983"/></figure><h2 id="the-fix">The Fix</h2><p>Looking over the <strong><em>PC LOAD</em></strong> circuit, I quickly found that the NOT gate E20 was outputting 2V when its input was high. Checking a few other gates in the same chip strongly suggested that the 7404 (E20) had gone bad.<br/><br/>Replacing E20 restored examine and deposit functionality.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="936" loading="lazy" src="/content/images/2026/08/image-6.png" width="808"/></figure>

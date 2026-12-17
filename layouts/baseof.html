@@ -1,13 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ .Title }}</title>
-  <link rel="stylesheet" href="{{ "blog.css" | relURL }}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<meta name="description" content="{{ .Description | default site.Params.description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="stylesheet" href="{{ "blog.css" | relURL }}">
 </head>
 <body>
-  <header><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></header>
-  <main>{{ block "main" . }}{{ end }}</main>
-</body>
-</html>
+<header><div class="wrap bar">
+<a class="brand" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">&gt;_</span> Tephra Blog</a>
+<nav>{{ range slice (slice "" "Home") (slice "tag/" "Tags") (slice "portfolio/" "Portfolio") (slice "systems-in-my-collection/" "My Systems") (slice "about/" "About") }}
+{{ $url := index . 0 | relURL }}<a href="{{ $url }}" {{ if eq $.RelPermalink $url }}aria-current="page"{{ else if and (eq (index . 0) "tag/") (eq $.Kind "term") }}aria-current="location"{{ end }}>{{ index . 1 }}</a>
+{{ end }}</nav>
+</div></header>
+<main class="wrap">{{ block "main" . }}{{ end }}</main>
+<footer class="wrap bar"><a href="{{ site.Home.RelPermalink }}">Tephra Blog</a><a href="{{ "tag/" | relURL }}">Tags</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

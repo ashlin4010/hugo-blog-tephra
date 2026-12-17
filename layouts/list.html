@@ -1,12 +1,36 @@
 {{ define "main" }}
-<h1>{{ if .IsHome }}Latest stories{{ else }}{{ .Title }}{{ end }}</h1>
-<div class="posts">
-  {{ range .RegularPagesRecursive.ByDate.Reverse }}
-  <article>
-    {{ with .Params.cover }}<img src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
-    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-    <p>{{ .Description }}</p>
-  </article>
-  {{ end }}
-</div>
+{{ $pages := .RegularPages }}
+{{ if .IsHome }}{{ $pages = where site.RegularPages "Section" "posts" }}{{ end }}
+{{ if eq .Kind "taxonomy" }}
+<h1>Tags</h1>
+{{ range site.Taxonomies.tags.Alphabetical }}<p><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a></p>{{ end }}
+{{ else }}
+{{ $pager := false }}
+{{ if .IsHome }}
+  {{ $pager = .Paginate $pages 50 }}
+{{ else }}
+  {{ $pager = .Paginate $pages }}
 {{ end }}
+{{ $front := and .IsHome (eq $pager.PageNumber 1) }}
+{{ if $front }}
+<section class="hero"><div><h1>Tephra Blog</h1><p>{{ site.Params.description }}</p></div>
+<img src="{{ "panel.svg" | relURL }}" alt=""></section>
+{{ else }}<h1>{{ if .IsHome }}Posts{{ else }}{{ .Title }}{{ end }}</h1>{{ end }}
+<div class="grid">
+{{ range $i, $post := $pager.Pages }}
+{{ $lead := and $front (eq $i 0) }}
+<a class="card{{ if $lead }} lead{{ end }}" href="{{ .RelPermalink }}">
+{{ with .Params.preview | default .Params.cover }}<img class="photo" {{ if not $lead }}loading="lazy"{{ end }} src="{{ strings.TrimPrefix "/" . | relURL }}" alt="">{{ end }}
+<div class="copy">
+{{ if $lead }}<div class="latest">Latest post</div>{{ end }}
+{{ partial "meta.html" (dict "post" .) }}
+<h2>{{ .Title }}</h2>
+<p>{{ .Description | default .Plain | truncate (cond $lead 205 115) }}</p>
+{{ if $lead }}<strong>Read post <span>→</span></strong>{{ end }}
+</div></a>
+{{ end }}
+</div>
+<div class="bar pager">{{ with $pager.Prev }}<a href="{{ .URL }}">← Newer posts</a>{{ end }}
+{{ if gt $pager.TotalPages 1 }}<span>{{ $pager.PageNumber }} / {{ $pager.TotalPages }}</span>{{ end }}
+{{ with $pager.Next }}<a href="{{ .URL }}">Older posts →</a>{{ end }}</div>
+{{ end }}{{ end }}

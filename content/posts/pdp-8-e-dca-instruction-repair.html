@@ -1,0 +1,26 @@
+{
+  "slug": "pdp-8-e-dca-instruction-repair",
+  "title": "PDP-8/e DCA Instruction Repair",
+  "date": "2026-08-30T03:53:05Z",
+  "draft": false,
+  "tags": [
+    "PDP-8",
+    "PDP-8e",
+    "DEC"
+  ],
+  "description": "Following the repair of the timing card, it's time to give running the diagnostics a try. So I toggled in the RIM Loader and started it, and the system immediately malfunctioned.",
+  "cover": "/content/images/2026/08/bad_chip.jpg",
+  "preview": "/covers/pdp-8-e-dca-instruction-repair.webp"
+}
+<p>Following the repair of the timing card, it's time to give running the diagnostics a try. So I toggled in the RIM Loader and started it, and the system immediately malfunctioned.</p>
+<h2 id="symptoms">Symptoms</h2><p>After doing some basic testing I identified that "Memory Reference Instructions" were failing. For simplicity, I decided to focus on the DCA Instruction (Deposit,  Clear Accumulator).</p>
+<p>When the DCA instruction was run, it loaded the CPMA with the destination address, deposited the data, clear the accumulator and restored the CPMA. However, that final step wasn't working; instead of loading the CPMA with the next address, it was loading 0000, and the system would start to run from 0000.</p>
+<h2 id="initial-theory">Initial Theory</h2><p>0000 is a very specific number, and identical to the value of the accumulator post-clearing. So perhaps the CPMA is being latched with 0 at the same time as the AC is getting cleared. The ALU has previously been validated, so there is no suspect fault in the ALU itself; the same applies to the data paths.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1127" loading="lazy" src="/content/images/2026/08/image-9.png" width="1284"/></figure><h3 id="checking-register-load-signals">Checking Register Load Signals</h3><p>With my theory that CPMA was being loaded at the wrong time, I set up the logic analyser to record the suspected signals. I recorded a capture from both a functional and non-functional board. The image below shows the capture:</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="670" loading="lazy" src="/content/images/2026/08/image-10.png" width="1075"/></figure><p>With both captures in hand, I began to compare them against each other. To my astonishment, both captures were identical. This was both good and bad; it means that the fault is relatively isolated, but  I had no new information to go on.</p>
+<h2 id="further-investigation">Further Investigation</h2><p>Having disproven my original theory, I didn't have much to go on. I know that the ALU, data paths and register latches are working. The only other major elements left were the ALU control signals and data path mux control signals.</p>
+<p>So I<em> </em>set up the logic analyser again with the 8 major ALU and mux control signals. Again, I took two captures, one with the working board, one with the broken board.</p>
+<figure class="kg-card kg-image-card kg-width-full"><img alt="" class="kg-image" height="642" loading="lazy" src="/content/images/2026/08/broken.png" width="2000"/></figure><p>Looking at the captures, it was apparent that there was a problem with three of the ALU control lines. On the working board, they were high in the TS3 state, but on the broken board, the same signals were all low.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="345" loading="lazy" src="/content/images/2026/08/image-11.png" width="1146"/></figure><p>Checking against the ALU truth table shows quite a drastic function difference; the correct mode should just pass the unmodified input directly to the output. Instead, the output was configured for "PAGE ADDRESSING".</p>
+<h2 id="the-repair">The Repair</h2><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="1166" loading="lazy" src="/content/images/2026/08/bad_chip-1.jpg" width="2000"/></figure><p>Having identified the primary symptom, it was only a simple matter of tracking down the malfunctioning chip. Working my way back, I found a circuit common to all three ALU control signals.</p>
+<p>After a little bit of investigation, I found that E7 was not functioning correctly. Half an hour later, I had swapped the chip, and the system was running correctly and passing all of the tests.</p>

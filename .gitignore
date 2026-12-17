@@ -2,3 +2,8 @@ public/
 resources/
 .hugo_build.lock
 old_site
+
+# Unpublished Ghost drafts retained locally
+/content/posts/dream-6800-2.html
+/content/posts/running-pdp-8-e-diagnostics.html
+/content/posts/unixv4-on-the-11-40.html

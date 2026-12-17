@@ -1,0 +1,24 @@
+{
+  "slug": "pdp-11-40-running-diagnostics",
+  "title": "PDP-11/40 Running Diagnostics",
+  "date": "2025-05-04T00:39:45Z",
+  "draft": false,
+  "tags": [
+    "PDP-11",
+    "DEC"
+  ],
+  "description": "So you have a PDP-11/40 and are now at the stage where you need to start running diagnostics? Well, I have the guide for you!",
+  "cover": "/content/images/2025/05/20250426_143847.jpg",
+  "preview": "/covers/pdp-11-40-running-diagnostics.webp"
+}
+<p>So you have a PDP-11/40 and are now at the stage where you need to start running diagnostics? Well, I have the guide for you!</p>
+<h2 id="required-equipment">Required Equipment</h2><ul><li>PDP-11/40<ul><li>Memory</li><li>DL11 (Can be emulated)</li></ul></li><li>Unibone</li><li>Terminal or Terminal Emulator</li></ul><h2 id="background-information">Background Information</h2><p>The primary diagnostics tool for PDP-11s is XXDP. XXDP is effectively a little operating system with a collection of pre-compiled diagnostic tests distributed on discs. XXDP has a lot of capabilities that we don't care about. Our only use for it is to load pre-compiled diagnostic tests into memory so we can run them.</p>
+<p>Diagnostics are named using a schema; you can read more about that <a href="https://www.retrocmp.com/tools/pdp-11-diagnostic-database/200-pdp-11-diagnostics-introduction" rel="noreferrer">here</a>. For our purposes, we don't need to know what the name means, as we can just search for diagnostics by file name.</p>
+<h2 id="finding-diagnostics-to-run">Finding Diagnostics to Run</h2><p>The most important resource is the <a href="https://www.retrocmp.com/images/stories/joerg/pdp11_diagnostic_database/index.html" rel="noreferrer"><strong>PDP-11 Diagnostic Database</strong></a><strong>,</strong> which is where you will find all the information you need to find diagnostics.</p>
+<h3 id="example-diagnostic">Example Diagnostic</h3><p>To start, think of the piece of hardware you want to test, for example, the PDD-11/40 CPU. Start by going to <a href="https://www.retrocmp.com/images/stories/joerg/pdp11_diagnostic_database//////devices.html">Device Index</a> them to <a href="https://www.retrocmp.com/images/stories/joerg/pdp11_diagnostic_database//////devices/11-40.html">11/40</a>. You can then scroll down the list looking for something applicable.</p>
+<p>"BQEA - 11/35/40 CPU DIAGNOSTIC" stood out to me as something broadly applicable to my needs. Next, you need to track down the "listing", which is a document that contains the manual for the diagnostics and its source code listing.</p>
+<p>If we click on the link for the <a href="https://www.retrocmp.com/images/stories/joerg/pdp11_diagnostic_database/modules/BQEA.html" rel="noreferrer">BQEA</a>, we will be taken to a page that lists all the other files associated with BQEA. In this case, it lists the pre-compiled diagnostic test and several revisions of the BQEA manual/listing. Now you have identified a diagnostic test to run, it's just a matter of trying to run it.</p>
+<h2 id="running-diagnostics">Running Diagnostics</h2><p>I will assume that you have a functioning PDP-11/40 and unibone with some basic understanding of how to operate them.</p>
+<h3 id="loading-xxdp">Loading XXDP</h3><ol><li>Power on the PDP-11/40</li><li>Tonggle in at 00010 777 and run it</li><li>Log into the Unibone and run <strong>./xxdp.sh</strong></li><li>Start XXDP at &lt;Address&gt;</li></ol><h3 id="loading-a-diagnostic">Loading a Diagnostic</h3><p>Each diagnostic may have unique loading and running instructions; refer to the relevant manual for detailed instructions.</p>
+<p>In the case of BQEA the steps are as follows:</p>
+<ol><li>Load BQEA into memory (L BQEAC1)</li><li>Run BQEA from the console (Start 10000), ensure all switches are in the off state</li><li>Enjoy!</li></ol><h3 id="diagnosing-a-failed-diagnostic">Diagnosing a failed Diagnostic</h3><p>Refer to the diagnostic's manual for instructions.</p>

@@ -1,0 +1,20 @@
+{
+  "slug": "pdp-11-timing-repair-sack-time-out",
+  "title": "PDP-11 Timing Repair - SACK Time Out",
+  "date": "2025-12-14T02:32:34Z",
+  "draft": false,
+  "tags": [
+    "PDP-11",
+    "DEC"
+  ],
+  "description": "This time I have the Timing card (M7234) on the workbench. The Timing card has the system clock and bus interface logic. It is comprised of a collection of one shot time is flip-flops and delay lines. This makes diagnosing problems difficult.",
+  "cover": "/content/images/2025/12/K4-6.jpg",
+  "preview": "/covers/pdp-11-timing-repair-sack-time-out.webp"
+}
+<p>This time I have the Timing card (M7234) on the workbench. The Timing card has the system clock and bus interface logic. It is comprised of a collection of one shot time is flip-flops and delay lines. This makes diagnosing problems difficult.</p>
+<h2 id="symptoms">Symptoms</h2><ul><li>When pressing "START" on occasion the program will stall!</li><li>The floating point instruction tests are stalling!</li></ul><h2 id="investigation">Investigation</h2><p>I did the usual trick of swap the boards around until  I was able to pinpoint the fault down to the timing card. Having spent some time working on the timing card before I knew there was a significant chance the fault was just a broken flip-flop. I spent about half a day checking the outputs of flip-flops to make sure that they were not obviously broken. I found no obvious faults.</p>
+<p>Having a closer look at when the CPU it was stalling, I could see that the system stopped one cycle after an asynchronous bus restart. Digging into that further, I spent about a day and a half with the logic analyser looking at various parts in the clocking and reclock logic. I found no obvious faults.</p>
+<h2 id="bus-transaction-investigation">Bus transaction Investigation</h2><p>Having exhausted all the easy options it was time to move onto understanding why the FIS tests where getting stuck and when. When I was running the tests it was unclear whether the FIS tests where stopping at the same point or at different points. So I decided initially that I would record the bus transaction for the working and not working Timing card.</p>
+<figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="863" loading="lazy" src="/content/images/2025/12/image.png" width="1227"/></figure><p>Looking at the bus transaction it was fairly obvious where processor was getting stuck but why. We can see that on the working board BG4 is asserted then de-asserted while on the other board it was asserted and the CPU stopped.</p>
+<p>What followed was a day of reading the "PDP-11 Bus Handbook 1979". Long story short DL11 (UART) was requesting the bus to start an interrupt but it would cancel it. The CPU would eventually try to grant the bus the to DL11 but by that point it no longer needed it. The bus grant would go unanswered and the CPU ground to a halt. Ordinarily the the BG wound timeout, in this case the timeout counter never started.</p>
+<h2 id="fixing-the-problem">Fixing the Problem</h2><figure class="kg-card kg-image-card"><img alt="" class="kg-image" height="466" loading="lazy" src="/content/images/2025/12/image-1.png" width="2000"/></figure><p>Once I knew that that BG was meant to timeout after about 15us it was simple to track down the relevant circuitry. Starting at the NOSACK flip-flop I saw no output or input activity. Moving back down the chain I looked at TSTACK, I found that it was not latching any data. Replacing the flip-flop solve the stalling issue when running the FIS tests. Unfortunately, the CPU can still stall on "Start".</p>
