@@ -3,7 +3,7 @@ title = 'Tephra Blog'
 timeZone = 'Pacific/Auckland'
 disableKinds = ["rss"]
 [params]
-description = 'Projects, Ideas and Mistakes.'
+description = 'Fixing old computers, one bit at a time.'
 [taxonomies]
 tag = 'tags'
 [permalinks.page]

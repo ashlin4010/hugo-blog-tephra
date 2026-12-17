@@ -1,0 +1,24 @@
+{{ define "main" }}
+<section class="search">
+  <h1>Search</h1>
+  <form role="search" action="{{ .RelPermalink }}">
+    <input type="search" name="q" aria-label="Search posts, projects and pages" placeholder="Search posts, projects and pages…" autofocus maxlength="150">
+    <button>Search</button>
+  </form>
+  <noscript>Enable JavaScript to search, or <a href="{{ "tag/" | relURL }}">browse the tags</a>.</noscript>
+  <p role="status"></p>
+  <div id="results"></div>
+</section>
+{{ $index := slice }}
+{{ range site.RegularPages.ByDate.Reverse }}
+  {{ if not .Draft }}
+    {{ $text := replaceRE `\s+` " " .Plain }}
+    {{ $label := "Page" }}
+    {{ if eq .Section "posts" }}{{ $label = .Date.Format "2 Jan 2006" }}{{ end }}
+    {{ if eq .Section "portfolio" }}{{ $label = "Portfolio" }}{{ end }}
+    {{ $index = $index | append (dict "title" .Title "url" .RelPermalink "section" .Section "label" $label "tags" (.Params.tags | default slice) "summary" .Description "text" $text) }}
+  {{ end }}
+{{ end }}
+<script type="application/json" id="search-index">{{ $index | jsonify | safeJS }}</script>
+<script src="{{ "search.js" | relURL }}" defer></script>
+{{ end }}

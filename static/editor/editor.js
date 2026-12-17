@@ -7,7 +7,7 @@
   const assets = new Map();
   const md = window.markdownit({html: false});
   const routes = new Set([...$('routes').children].map(el => el.textContent));
-  const reserved = new Set(['editor', 'posts', 'portfolio', 'tag', 'page', 'content', 'covers', 'author', 'index', '404']);
+  const reserved = new Set(['editor', 'search', 'posts', 'portfolio', 'tag', 'page', 'content', 'covers', 'author', 'index', '404']);
   const clean = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').slice(0, 100).replace(/^-|-$/g, '');
   const slug = () => clean($('slug').value.trim() || $('title').value);
@@ -111,7 +111,7 @@
     $('newTag').value = '';
     $('topics').open = false;
     showTags(tags());
-    $('draft').checked = data?.draft ?? true;
+    $('draft').checked = data?.draft ?? false;
     mode(false);
     update();
     editor.inert = false;

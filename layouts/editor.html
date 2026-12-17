@@ -77,7 +77,7 @@
       <label>Summary<textarea rows="3" id="summary" placeholder="Optional listing description"></textarea></label>
       <label>Cover image<select id="cover"><option value="">No cover</option></select></label>
       <button id="choose">+ Add cover image</button>
-      <label class="check"><input id="draft" type="checkbox" checked> Export as draft</label>
+      <label class="check"><input id="draft" type="checkbox"> Export as draft</label>
       <small id="visibility"></small>
     </aside>
   </div>
@@ -90,7 +90,7 @@
   </section>
   <details><summary>How to publish a ZIP</summary>
     <p>Extract the ZIP into the root of your Hugo repository, alongside <code>hugo.toml</code>. Merge folders and check for existing filenames before replacing anything. Review the changes, then commit and push.</p>
-    <p>Clear “Export as draft” before downloading to publish. A standalone page gets its own URL without a navigation link. Only this browser stores your current work. Keep a ZIP backup before starting another post.</p>
+    <p>New posts are ready to publish by default. Select “Export as draft” to keep a post out of production builds. A standalone page gets its own URL without a navigation link. Only this browser stores your current work. Keep a ZIP backup before starting another post.</p>
   </details>
   <div id="routes" hidden>
     {{ range site.RegularPages }}

@@ -3,7 +3,14 @@
 {{ if .IsHome }}{{ $pages = where site.RegularPages "Section" "posts" }}{{ end }}
 {{ if eq .Kind "taxonomy" }}
 <h1>Tags</h1>
-{{ range site.Taxonomies.tags.Alphabetical }}<p><a href="{{ .Page.RelPermalink }}">{{ .Page.Title }} ({{ .Count }})</a></p>{{ end }}
+<ul class="tag-grid">
+  {{ range site.Taxonomies.tags.Alphabetical }}
+  <li><a href="{{ .Page.RelPermalink }}">
+    <span>{{ .Page.Title }}</span>
+    <small>{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</small>
+  </a></li>
+  {{ end }}
+</ul>
 {{ else }}
 {{ $pager := false }}
 {{ if .IsHome }}

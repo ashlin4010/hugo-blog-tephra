@@ -6,6 +6,7 @@
 <title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 <link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
 <link rel="stylesheet" href="{{ "blog.css" | relURL }}">
 {{ block "extraHead" . }}{{ end }}</head>
 <body>
@@ -13,7 +14,14 @@
 <a class="brand" href="{{ site.Home.RelPermalink }}"><span aria-hidden="true">&gt;_</span> Tephra Blog</a>
 <nav>{{ range slice (slice "" "Home") (slice "tag/" "Tags") (slice "portfolio/" "Portfolio") (slice "systems-in-my-collection/" "My Systems") (slice "about/" "About") }}
 {{ $url := index . 0 | relURL }}<a href="{{ $url }}" {{ if eq $.RelPermalink $url }}aria-current="page"{{ else if and (eq (index . 0) "tag/") (eq $.Kind "term") }}aria-current="location"{{ end }}>{{ index . 1 }}</a>
-{{ end }}</nav>
+{{ end }}
+<a class="search-link" href="{{ "search/" | relURL }}" aria-label="Search" title="Search"{{ if eq .Layout "search" }} aria-current="page"{{ end }}>
+  <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+    <circle cx="10.5" cy="10.5" r="7.5"/>
+    <path d="m16 16 5 5"/>
+  </svg>
+</a>
+</nav>
 </div></header>
 <main class="wrap">{{ block "main" . }}{{ end }}</main>
 <footer class="wrap bar"><a href="{{ site.Home.RelPermalink }}">Tephra Blog</a><a href="{{ "tag/" | relURL }}">Tags</a><a href="{{ "editor/" | relURL }}">Editor</a><a href="#top">Back to top ↑</a></footer>

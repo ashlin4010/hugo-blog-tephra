@@ -6,18 +6,9 @@ Use Hugo 0.172.3. Run `hugo server` for a local preview or `hugo server -D` to i
 
 Follow **Editor** in the footer or visit `/editor/` on the local server. Write a new Markdown post, portfolio entry or standalone page. Drop a picture into the text to insert it, or add files under Attachments and choose where to insert them. Preview approximates Hugo formatting and skips remote images.
 
-The editor keeps one working draft per browser and site address in IndexedDB. It never writes to GitHub. Download a ZIP before clearing the draft or switching devices. Uncheck **Export as draft** to make the page publishable. Extract the ZIP alongside `hugo.toml`, merge the folders, review the files and commit them. All exported attachments are public once deployed, even when a post is a draft.
+The editor keeps one working draft per browser and site address in IndexedDB. It never writes to GitHub. Download a ZIP before clearing the draft or switching devices. New posts are publishable by default. Check **Export as draft** to keep a post out of production builds. Extract the ZIP alongside `hugo.toml`, merge the folders, review the files and commit them. All exported attachments are public once deployed, even when a post is a draft.
 
 The editor uses local copies of markdown-it 14.3.4 and fflate 0.8.4 in `static/editor/vendor/`. No Node.js build step is needed.
-
-## Editing with Pages CMS
-
-Open `ashlin4010/hugo-blog-tephra` on `main` in [Pages CMS](https://app.pagescms.org/). Saving changes commits them to GitHub and starts a site build.
-
-- **Markdown posts** is for new articles. Choose New entry, add a title and date, and write in the visual editor. Leave Draft enabled until you want the article on the site. Anyone with repository access can still read the file.
-- **Imported posts** contains the original Ghost articles. The body uses HTML source editing to keep embedded content intact. Clear Listing image if you want a replacement cover to appear on the homepage.
-- **Portfolio**, **About** and **My Systems** edit the corresponding sections of the site.
-- **Images** is the default library for cover and inline pictures. The existing photos are mostly in year and month folders. **Videos**, **Downloads** and **Cover previews** have their own libraries. Use the public file path when linking a download, for example `/content/files/2025/12/8815.pdf`.
 
 ## Writing locally
 
