@@ -1,6 +1,6 @@
 # Tephra Blog
 
-Use Hugo 0.172.3. Run `hugo server` for a local preview or `hugo server -D` to include drafts. Run `hugo --cleanDestinationDir` to build into `public/`. GitHub Pages supplies its own base URL during deployment.
+Use Hugo 0.172.3. Run `hugo server` for a local preview or `hugo server -D` to include drafts. Run `hugo --cleanDestinationDir` to build into `public/`. The Pages workflow uses the custom domain configured in `hugo.toml`. Keep `baseURL` in sync with the GitHub Pages domain.
 
 ## Writing with the built-in editor
 

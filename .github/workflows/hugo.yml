@@ -55,13 +55,10 @@ jobs:
           tar -xzf "$archive" -C hugo-bin hugo
 
       - name: Setup Pages
-        id: pages
         uses: actions/configure-pages@v5
       - name: Build with Hugo
-        run: |
-          "$RUNNER_TEMP/hugo-bin/hugo" \
-            --minify \
-            --baseURL "${{ steps.pages.outputs.base_url }}/"
+        # Use the custom domain in hugo.toml, including for asset paths.
+        run: '"$RUNNER_TEMP/hugo-bin/hugo" --minify'
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
