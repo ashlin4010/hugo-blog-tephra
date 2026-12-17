@@ -1,6 +1,6 @@
 {{- $src := .Destination -}}
 
-{{- if hasPrefix $src "/uploads/" -}}
+{{- if or (hasPrefix $src "/uploads/") (hasPrefix $src "/content/") -}}
   {{- $src = strings.TrimPrefix "/" $src | relURL -}}
 {{- end -}}
 
