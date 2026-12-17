@@ -26,7 +26,6 @@ header{border-bottom:1px solid var(--line)}
   background:
     linear-gradient(105deg,#f1eee4 36%,transparent 85%),
     radial-gradient(#d7d2c5 1px,transparent 1px) 0 0/14px 14px #f1eee4;
-  box-shadow:0 3px 0 #e4e0d5;
 }
 .hero img{width:32%;max-width:350px}
 h1,h2,h3{line-height:1.12;letter-spacing:-.045em}
